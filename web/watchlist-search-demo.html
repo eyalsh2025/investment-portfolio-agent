@@ -1,0 +1,20 @@
+<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>Watchlist search demo</title>
+<link rel="stylesheet" href="watchlist-search.css">
+<style>body{font-family:Arial,sans-serif;width:320px;margin:20px;background:#f7f7fc}.wl-group-title{color:#5b5bd6;font-size:13px;margin:10px 8px 4px}.wl-row{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #e5e7eb;background:#fff}.wl-row small{color:#888}</style>
+</head><body>
+<div id="watchlist">
+ <div class="wl-group"><div class="wl-group-title">מדדים (4)</div>
+  <div class="wl-row"><input type="checkbox"> S&amp;P 500 קסם KTF <small>IVV 5124482</small></div>
+  <div class="wl-row"><input type="checkbox" checked> iShares $ NASDAQ 100 UCITS ETF-TA <small>QQQ 1159243</small></div>
+  <div class="wl-row"><input type="checkbox"> iShares CORE MSCI EM IMI UCITS ETF-TA <small>IEMG 1159169</small></div>
+  <div class="wl-row"><input type="checkbox"> TA125-Value <small>TA.195</small></div>
+ </div>
+ <div class="wl-group"><div class="wl-group-title">AI (3)</div>
+  <div class="wl-row"><input type="checkbox"> ADVENCED MICRO DEVICES <small>AMD</small></div>
+  <div class="wl-row"><input type="checkbox"> Amazon.com, Inc <small>AMZN</small></div>
+  <div class="wl-row"><input type="checkbox"> Alphabet Inc <small>GOOG</small></div>
+ </div>
+</div>
+<script src="watchlist-search.js"></script>
+<script>initWatchlistSearch({panel:'#watchlist',group:'.wl-group',groupTitle:'.wl-group-title',row:'.wl-row'});</script>
+</body></html>

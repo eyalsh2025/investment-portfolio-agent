@@ -1,0 +1,8 @@
+.wl-search { position: sticky; top: 0; z-index: 2; background: inherit; padding: 8px 8px 10px; }
+.wl-search input {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 15px;
+  padding: 8px 12px; border: 1px solid #c9cdf5; border-radius: 8px; background: #fff;
+}
+.wl-search input:focus { outline: 2px solid #5b5bd6; outline-offset: 1px; border-color: #5b5bd6; }
+.wl-search-empty { display: block; margin-top: 8px; font-size: 13px; color: #6b7280; }
+[hidden] { display: none !important; }
