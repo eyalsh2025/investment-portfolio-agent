@@ -181,7 +181,7 @@ function update(){
  const end=new Date(2026,11,31),days=Math.max(0,Math.ceil((end-new Date())/864e5));
  const sh=document.getElementById('sh');
  sh.className='shield'+(R.shield>0?' warn':'');
- sh.innerHTML=R.shield>0?`<b>${fmt(R.shield)} מגן מס פתוח אצל הברוקרים</b><br>מתאפס בעוד ${days} ימים. קיזוז בין ברוקרים ובין שנים נעשה רק בדוח השנתי, מול טופס 867.`:`אין מגן מס פתוח. הפסד מועבר לשנה הבאה: ${fmt(R.carryNext)}`;
+ sh.innerHTML=R.shield>0?`<b>${fmt(R.shield)} מגן מס פתוח אצל הברוקרים</b><br>מתאפס בחשבון בעוד ${days} ימים. קיזוז בין ברוקרים ובין שנים נעשה רק בדוח השנתי, מול טופס 867.${R.carryNext>0?`<br>הפסד של ${fmt(R.carryNext)} יעבור ל־2027 רק אם תגישו דוח שנתי.`:''}`:`אין מגן מס פתוח. הפסד מועבר לשנה הבאה: ${fmt(R.carryNext)}`;
  S.open.forEach((o,i)=>{const p=posGain(o),d=calc([...sells.filter(x=>x!==o),o]).due-calc(sells.filter(x=>x!==o)).due;
   const a=document.getElementById('pg'+i),b=document.getElementById('pd'+i);if(!a)return;
   a.textContent=p.l?fmt(-p.l):fmt(p.g);a.style.color=p.l?'var(--b)':'';
