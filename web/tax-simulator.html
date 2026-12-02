@@ -60,6 +60,14 @@ textarea{width:100%;min-height:160px;font:13px/1.5 ui-monospace,Consolas,monospa
 .card b{display:block;font-size:14px;font-weight:500;color:var(--mut)}
 .card .num{font:700 24px/1.2 Heebo,Arial,sans-serif}
 .card small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.drop{display:grid;gap:4px;margin-top:14px;padding:18px;border:2px dashed var(--line);border-radius:10px;text-align:center;cursor:pointer;background:var(--bg)}
+.drop span{font-size:14px;color:var(--mut)}
+.drop:hover,.drop.over{border-color:var(--a);background:var(--at)}
+.rc{margin-top:12px;padding:14px;border:1px solid var(--line);border-right:4px solid var(--a);border-radius:8px;background:var(--bg)}
+.rc.err{border-right-color:var(--b)}
+.rc h3{margin:0 0 4px;font-size:16px}
+.rc .fields{grid-template-columns:repeat(auto-fit,minmax(9em,1fr));margin-top:10px}
+.rc pre{white-space:pre-wrap;font-size:12px;max-height:220px;overflow:auto;background:var(--panel);padding:8px;border-radius:6px}
 @media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
 @media(max-width:700px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;gap:6px;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;border:0;padding:0}.stack td::before{content:attr(data-l);color:var(--mut)}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
@@ -88,6 +96,13 @@ textarea{width:100%;min-height:160px;font:13px/1.5 ui-monospace,Consolas,monospa
     <p class="hint">העתיקו מכל אישור שנתי, או מהסימולטור של הברוקר במהלך השנה. סכומים בשקלים.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>ברוקר</th><th>רווח ריאלי</th><th>הפסד</th><th>דיבידנד</th><th>ריבית 25%</th><th>ריבית 15%</th><th>מס שנוכה</th><th>מס זר</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
     <div class="bar"><button id="addB">הוספת ברוקר</button></div>
+    <label class="drop" id="drop">
+      <b>העלאת PDF של טופס 867</b>
+      <span>גררו לכאן קובץ אחד או יותר, או לחצו לבחירה. Claude מחלץ את הסכומים ואתם מאשרים לפני ההוספה לטבלה.</span>
+      <input id="pdf" type="file" accept="application/pdf,.pdf" multiple hidden>
+    </label>
+    <p class="note" style="margin-top:6px">הקובץ נקרא בדפדפן. לחילוץ נשלח ל־Claude הטקסט של הטופס, אחרי הסתרה של מספרים בני 9 ספרות כמו ת.ז. טופס סרוק נשלח כתמונה, בלי הסתרה.</p>
+    <div id="pend"></div>
   </section>
 
   <section class="panel">
@@ -224,6 +239,58 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  else if(b.id==='clear'){if(b.dataset.ok){S={salary:0,carry:0,thr:721560,brokers:[],open:[]};delete b.dataset.ok;b.textContent='ניקוי הכול';renderTables();update()}else{b.dataset.ok=1;b.textContent='לחצו שוב לאישור';setTimeout(()=>{delete b.dataset.ok;b.textContent='ניקוי הכול'},4000)}}});
 document.getElementById('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.brokers)||!Array.isArray(d.open))throw 0;S=d;renderTables();update();st('הגיבוי נטען')}catch(x){st('הקובץ אינו גיבוי תקין')}e.target.value=''});
+// ---- Form 867 PDF import ----
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const loadScript=src=>new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>bad(new Error('load '+src));document.head.appendChild(s)});
+let pdfReady;
+const loadPdf=()=>pdfReady||(pdfReady=loadScript(PDFJS+'pdf.min.js').then(()=>loadScript(PDFJS+'pdf.worker.min.js')).then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return window.pdfjsLib}).catch(e=>{pdfReady=null;throw e}));
+const samplePromise=window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+async function pdfText(file){
+ const lib=await loadPdf();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];
+ for(let p=1;p<=Math.min(doc.numPages,8);p++){const tc=await (await doc.getPage(p)).getTextContent();const lines={};
+  for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=Math.round(it.transform[5]/3);(lines[y]=lines[y]||[]).push(it)}
+  out.push('--- עמוד '+p+' ---');Object.keys(lines).sort((a,b)=>b-a).forEach(y=>out.push(lines[y].sort((a,b)=>b.transform[4]-a.transform[4]).map(i=>i.str).join('  ')))}
+ return{doc,text:out.join('\n')}}
+async function pdfImages(doc,max){const blobs=[];
+ for(let p=1;p<=Math.min(doc.numPages,max);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;blobs.push(await new Promise(r=>c.toBlob(r,'image/png')))}return blobs}
+const PROMPT=`You are extracting figures from an Israeli broker's annual tax certificate (טופס 867, אישור שנתי על הכנסות מניירות ערך). Hebrew text may appear with reversed word or letter order because of PDF extraction; read it carefully.
+Reply with only one JSON object of this shape:
+{"name": broker or bank name, "year": tax year as a number, "g": total real capital gain in ILS (רווח הון ריאלי, Israeli and foreign securities, before offsetting losses), "l": total capital loss in ILS as a positive number (הפסד הון), "d": gross dividends in ILS (דיבידנד), "i25": interest taxed at 25% in ILS, "i15": interest taxed at 15% in ILS, "w": total Israeli tax withheld at source in ILS for the year across all income types (מס שנוכה במקור, net of refunds made during the year), "f": foreign tax paid in ILS (מס זר ששולם), "notes": a short Hebrew note on anything uncertain or ambiguous, or an empty string}
+Use 0 for any figure that is absent. Numbers only: no currency signs, no thousands separators. Never include personal names or ID numbers.`;
+const ERR={not_granted:'לא אושר שימוש ב־Claude בדף הזה. מלאו את השדות ידנית.',sampling_disabled:'Claude לא זמין בחשבון הזה. מלאו את השדות ידנית.',rate_limited:'יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.',invalid_json:'התשובה של Claude לא הייתה תקינה. נסו להעלות שוב.',image_rejected:'התמונה של הטופס הסרוק נדחתה.',refused:'Claude לא עיבד את הקובץ. מלאו את השדות ידנית.'};
+let pend=[],pid=0;
+const RF=[['name','ברוקר','text'],['g','רווח ריאלי'],['l','הפסד'],['d','דיבידנד'],['i25','ריבית 25%'],['i15','ריבית 15%'],['w','מס שנוכה'],['f','מס זר']];
+function renderPend(){document.getElementById('pend').innerHTML=pend.map(c=>c.busy?`<div class="rc"><h3>${esc(c.file)}</h3><span class="status">${esc(c.busy)}</span></div>`:
+ `<div class="rc${c.err?' err':''}" data-pid="${c.id}"><h3>${esc(c.file)}</h3>${c.err?`<p class="hint" style="color:var(--b)">${esc(c.err)}</p>`:''}${c.notes?`<p class="hint">הערות החילוץ: ${esc(c.notes)}</p>`:''}${c.year&&+c.year!==2026?`<p class="hint" style="color:var(--b)">הטופס הוא לשנת ${esc(c.year)}, לא 2026.</p>`:''}
+ <div class="fields">${RF.map(([k,l,t])=>`<label class="f">${l}<input data-rk="${k}" type="${t||'number'}" inputmode="${t?'text':'decimal'}" value="${esc(c.d[k]??'')}"></label>`).join('')}</div>
+ <div class="bar"><button class="pri" data-acc="${c.id}">${S.brokers.some(b=>(b.name||'').trim()===String(c.d.name||'').trim())?'החלפת השורה של הברוקר':'הוספה לטבלה'}</button><button data-dis="${c.id}">ביטול</button></div>
+ ${c.text?`<details><summary class="hint">הטקסט שחולץ מה־PDF</summary><pre>${esc(c.text)}</pre></details>`:''}</div>`).join('')}
+async function importPdf(file){
+ const c={id:++pid,file:file.name,busy:'קורא את הקובץ...',d:{name:'',g:0,l:0,d:0,i25:0,i15:0,w:0,f:0}};pend.push(c);renderPend();
+ try{
+  const {doc,text}=await pdfText(file);const red=text.replace(/(^|\D)\d{9}(?!\d)/g,'$1[מוסתר]');c.text=red;
+  const scanned=red.replace(/--- עמוד \d+ ---|\s/g,'').length<40;
+  const sample=await samplePromise;
+  if(!sample){c.err='חילוץ אוטומטי עובד כשהדף פתוח ב־Claude. מלאו את השדות מתוך הטקסט שחולץ.'}
+  else{let opts={modelTier:'default'};
+   if(scanned){const lim=await sample.limits().catch(()=>null);if(lim?.images)opts.images=await pdfImages(doc,lim.images.maxCount);else throw{code:'scan'}}
+   c.busy='Claude מחלץ את הסכומים... זה לוקח עד דקה.';renderPend();
+   const r=await sample.json(PROMPT+(scanned?'\n\nThe certificate is scanned; read it from the attached page images.':'\n\nCertificate text:\n'+red.slice(0,60000)),opts);
+   if(r&&typeof r==='object'){for(const k of ['g','l','d','i25','i15','w','f'])c.d[k]=Math.abs(num(r[k]));c.d.name=String(r.name||'');c.year=num(r.year)||'';c.notes=String(r.notes||'')}}
+ }catch(e){c.err=e?.code==='scan'?'הקובץ סרוק ואין אפשרות לשלוח תמונות מהדף הזה. מלאו את השדות ידנית.':e?.code?(ERR[e.code]||'החילוץ נכשל. אפשר לנסות שוב או למלא ידנית.'):'לא הצלחתי לקרוא את ה־PDF. ודאו שזה קובץ PDF תקין.'}
+ c.busy='';renderPend()}
+const pick=files=>[...files].filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)).forEach(importPdf);
+const drop=document.getElementById('drop');
+document.getElementById('pdf').addEventListener('change',e=>{pick(e.target.files);e.target.value=''});
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>pick(e.dataTransfer.files));
+document.getElementById('pend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const id=+(b.dataset.acc||b.dataset.dis);const c=pend.find(x=>x.id===id);if(!c)return;
+ if(b.dataset.acc){const el=b.closest('.rc'),row={};RF.forEach(([k,,t])=>{const v=el.querySelector(`[data-rk="${k}"]`).value;row[k]=t?v.trim():num(v)});
+  const i=S.brokers.findIndex(x=>(x.name||'').trim()===row.name);if(i>=0)S.brokers[i]=row;else S.brokers.push(row);renderTables();update();st('נתוני 867 נוספו לטבלה')}
+ pend=pend.filter(x=>x!==c);renderPend()});
 renderTables();update();
 }
 </script>
