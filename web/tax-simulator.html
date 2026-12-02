@@ -55,6 +55,11 @@ button.x{min-height:36px;padding:4px 10px;color:var(--mut)}
 .status{font-size:14px;color:var(--a)}
 textarea{width:100%;min-height:160px;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;direction:rtl}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin-top:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card b{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+.card .num{font:700 24px/1.2 Heebo,Arial,sans-serif}
+.card small{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 @media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}}
 @media(max-width:700px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;gap:6px;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;border:0;padding:0}.stack td::before{content:attr(data-l);color:var(--mut)}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
@@ -89,7 +94,11 @@ textarea{width:100%;min-height:160px;font:13px/1.5 ui-monospace,Consolas,monospa
     <h2>סימולציית מימושים לסוף השנה</h2>
     <p class="hint">פוזיציות פתוחות. סמנו "לממש" כדי לראות את ההשפעה על המס. הצמדה: שינוי מדד בישראל, או שינוי שער מט״ח בנייר זר.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>לממש</th><th>נייר</th><th>ברוקר</th><th>עלות ₪</th><th>שווי היום ₪</th><th>הצמדה %</th><th>רווח ריאלי</th><th>השפעה על המס</th><th></th></tr></thead><tbody id="to"></tbody></table></div>
-    <div class="bar"><button id="addO">הוספת פוזיציה</button></div>
+    <div class="bar"><button id="addO">הוספת פוזיציה</button><button id="selAll">בחירה בכל הפוזיציות</button><button id="selNone">ניקוי בחירה</button></div>
+    <h2 style="margin-top:20px">שורה תחתונה בחשבון הברוקר</h2>
+    <p class="hint">מה יקרה מיד בחשבון אחרי המכירות המסומנות, לפי כל ברוקר בנפרד. רק רווח ומס מרווחי הון. הדוח השנתי למטה מקזז גם בין ברוקרים.</p>
+    <div class="cards" id="bl"></div>
+    <div class="scroll"><table id="blt" style="margin-top:10px"></table></div>
     <ul class="tips" id="tips"></ul>
   </section>
 
@@ -177,7 +186,14 @@ function update(){
   const a=document.getElementById('pg'+i),b=document.getElementById('pd'+i);if(!a)return;
   a.textContent=p.l?fmt(-p.l):fmt(p.g);a.style.color=p.l?'var(--b)':'';
   b.textContent=(d>0?'+':'')+fmt(d);b.style.color=d>0?'var(--b)':d<0?'var(--a)':''});
+ const per=S.brokers.map(b=>{const mine=sells.filter(o=>(o.br||'').trim()===(b.name||'').trim());let net=num(b.g)-num(b.l);for(const o of mine){const p=posGain(o);net+=p.g-p.l}
+  const liab=.25*Math.max(0,net),w=num(b.w);return{name:b.name,w,shield:.25*Math.max(0,-net),pay:Math.max(0,liab-w),refund:Math.max(0,w-liab),n:mine.length}});
+ const T=k=>per.reduce((a,p)=>a+p[k],0);
+ document.getElementById('bl').innerHTML=[['מס ששולם וניתן לקיזוז',T('w'),'נוכה מתחילת השנה',''],['מגן מס',T('shield'),'ערך המס של ההפסדים שנצברו','var(--a)'],['מס לשלם',T('pay'),'ינוכה אם תמכרו את המסומן','var(--b)'],['החזר כספי לחשבון',T('refund'),'צפוי בעקבות המכירה','var(--a)']].map(([l,v,s,c])=>`<div class="card"><b>${l}</b><span class="num" style="color:${c}">${fmt(v)}</span><small>${s}</small></div>`).join('');
+ document.getElementById('blt').innerHTML=per.length>1?'<thead><tr><th>ברוקר</th><th>מכירות</th><th>מגן מס</th><th>מס לשלם</th><th>החזר</th></tr></thead><tbody>'+per.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.n}</td><td class="num">${fmt(p.shield)}</td><td class="num">${fmt(p.pay)}</td><td class="num">${fmt(p.refund)}</td></tr>`).join('')+'</tbody>':'';
+ const brokerNet=T('pay')-T('refund');
  const tips=[];
+ if(Math.abs(brokerNet-R.due)>50)tips.push(['',`בחשבונות הברוקרים ${brokerNet>=0?'ינוכו':'יוחזרו'} ${fmt(Math.abs(brokerNet))}, אבל בדוח השנתי ${R.due>=0?'היתרה לתשלום':'ההחזר'} ${fmt(Math.abs(R.due))}. ההפרש נובע מקיזוז בין ברוקרים, הפסדים מועברים ומס יסף.`]);
  const freeGain=(R.L+num(S.carry))-(R.G)-(R.D+R.I25+R.I15);
  if(freeGain>0)tips.push(['',`אפשר לממש עוד כ־${fmt(freeGain)} רווח ריאלי בלי מס נוסף, למשל מכירה וקנייה מחדש כדי להעלות את מחיר הבסיס.`]);
  const losers=S.open.filter(o=>!o.sell&&posGain(o).l>0);
@@ -201,6 +217,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.del){S[b.dataset.del].splice(+b.dataset.i,1);renderTables();update()}
  else if(b.id==='addB'){S.brokers.push({name:'ברוקר חדש',g:0,l:0,d:0,i25:0,i15:0,w:0,f:0});renderTables();update()}
  else if(b.id==='addO'){S.open.push({sell:false,name:'נייר חדש',br:'',cost:0,val:0,link:0});renderTables();update()}
+ else if(b.id==='selAll'||b.id==='selNone'){S.open.forEach(o=>o.sell=b.id==='selAll');renderTables();update()}
  else if(b.id==='copyR')copy(document.getElementById('txt').value);
  else if(b.id==='copyJ')copy(JSON.stringify(S));
  else if(b.id==='reset'){S=sample();renderTables();update();st('נטענו נתוני הדוגמה')}
