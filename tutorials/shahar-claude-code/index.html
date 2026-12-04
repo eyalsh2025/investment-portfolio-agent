@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שחר לומד Claude Code</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend sitting next to Shahar, "now you press here"; short, warm, zero jargon
+   IDEA: a screen recording tutorial, like a YouTube how-to with big subtitles
+   PICTURE: the player itself: a simulated Windows screen with cursor, keys and typing
+   COLOUR and TYPE: near-black player, Windows teal desktop, mint accents; Rubik + Heebo
+   LAYOUT: player first and large, chapter cards below to jump or copy commands */
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f4,#0b0f0f);--ink:light-dark(#111b1a,#e8f0ee);--mut:light-dark(#566563,#9db0ac);--card:light-dark(#fff,#151d1c);--line:light-dark(#dbe4e1,#24302e);--mint:#b8f5d0;--acc:light-dark(#0f6b5c,#7fe3b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:clamp(16px,3vw,32px) max(3vw,12px)}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:16px}
+.hd h1{font-size:clamp(28px,4vw,42px)}.hd p{margin:4px 0 0;color:var(--mut)}
+.player{background:#000;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px #0008}
+#stage{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:linear-gradient(150deg,#0e6e78,#0a3b5c 60%,#132a4a);font-size:1.7cqw;user-select:none}
+#scr{position:absolute;inset:0}
+.task{position:absolute;inset:auto 0 0 0;height:7%;background:#141826e6;display:flex;align-items:center;justify-content:center;gap:1.4cqw}
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:.25cqw;width:2.2cqw}.wl i{aspect-ratio:1;background:#4cc2ff}
+.task .sb{width:18cqw;height:2.6cqw;border-radius:2cqw;background:#2a3042;color:#aab;font-size:1.2cqw;display:flex;align-items:center;padding:0 1cqw}
+.task .ic{width:2.4cqw;height:2.4cqw;border-radius:.5cqw;background:#2b5797}.task .ic+.ic{background:#e8a33c}
+.h{opacity:0;transition:opacity .35s,transform .35s}.h.on{opacity:1}
+.search{position:absolute;left:28%;top:18%;width:44%;background:#1f2432;border-radius:1.2cqw;padding:1.6cqw;color:#eee;direction:ltr;text-align:left;transform:translateY(2cqw)}.search.on{transform:none}
+.search .in{background:#2c3245;border-radius:.6cqw;padding:.8cqw 1cqw;border-bottom:.25cqw solid #4cc2ff;min-height:3.4cqw}
+.search .res{display:flex;gap:1.2cqw;align-items:center;margin-top:1.4cqw;padding:1cqw;border-radius:.6cqw;background:#323a52}
+.psi{width:3.4cqw;height:3.4cqw;border-radius:.5cqw;background:#012456;color:#fff;display:grid;place-items:center;font:700 1.4cqw "JetBrains Mono",monospace}
+.ps{position:absolute;left:7%;top:5%;width:86%;height:80%;background:#012456;border-radius:.8cqw;overflow:hidden;box-shadow:0 2cqw 4cqw #0007;direction:ltr;text-align:left;color:#e6eef8;font:1.55cqw/1.65 "JetBrains Mono",Consolas,monospace}
+.ps .tt{background:#f3f3f3;color:#222;font:1.2cqw Heebo,sans-serif;padding:.6cqw 1cqw;display:flex;justify-content:space-between}
+.ps .bd{padding:1.2cqw 1.6cqw}
+.l{display:none;white-space:pre-wrap}.l.on{display:block}
+.y{color:#ffe08a}.g{color:#7fe3b0}.d{color:#8fa6c6}.o{color:#f0a96b}
+.box{border:.15cqw solid #e8a33c;border-radius:.6cqw;padding:.8cqw 1.2cqw;margin:.4cqw 0}
+.opt.hi{background:#2f5ea8;border-radius:.3cqw}
+.he{direction:rtl;unicode-bidi:isolate;font-family:Heebo,sans-serif}
+.br{position:absolute;left:20%;top:10%;width:60%;height:70%;background:#fff;color:#222;border-radius:.9cqw;overflow:hidden;box-shadow:0 2cqw 5cqw #0008}
+.br .bar{background:#e9ecef;padding:.7cqw 1cqw;font-size:1.15cqw;display:flex;gap:.6cqw;align-items:center}.br .bar span{background:#fff;border-radius:1cqw;padding:.2cqw 1cqw;flex:1;direction:ltr;text-align:left}
+.br .in{display:grid;place-items:center;height:85%;text-align:center;padding:2cqw}
+.abtn{display:inline-block;background:#c96442;color:#fff;border-radius:.6cqw;padding:.9cqw 2.4cqw;font-weight:700;margin-top:1.6cqw}
+.clk{font:800 9cqw/1 Rubik,sans-serif;color:#0f6b5c;direction:ltr}
+.card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:4cqw}
+.card h2{font-size:6cqw}.card p{font-size:2.3cqw;margin:1cqw 0 0;color:#cdeee2}
+.rules{list-style:none;padding:0;margin:2cqw auto 0;text-align:start;font-size:2.1cqw;display:grid;gap:1cqw;width:fit-content}
+.rules li{background:#ffffff1a;border-radius:1cqw;padding:.8cqw 1.6cqw}.rules b{color:var(--mint)}
+#key{position:absolute;top:7%;left:50%;transform:translate(-50%,-1cqw) scale(.9);background:linear-gradient(#fafafa,#d9dde3);color:#111;border-radius:1cqw;box-shadow:0 .5cqw 0 #8a929c,0 1.5cqw 3cqw #0008;padding:1.2cqw 3cqw;font:800 3cqw Rubik,sans-serif;opacity:0;transition:.2s;direction:ltr;z-index:5}
+#key.on{opacity:1;transform:translate(-50%,0)}
+#key small{display:block;font:500 1.2cqw Heebo;color:#555;text-align:center}
+#cur{position:absolute;width:2.6cqw;transition:left .9s cubic-bezier(.4,.1,.2,1),top .9s cubic-bezier(.4,.1,.2,1);z-index:6;filter:drop-shadow(0 .3cqw .4cqw #0009);left:60%;top:60%}
+#rip{position:absolute;width:4cqw;height:4cqw;border-radius:50%;border:.4cqw solid #ffe08a;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:5}
+#rip.on{animation:rip .6s}
+@keyframes rip{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+#cap{position:absolute;left:5%;right:5%;bottom:9.5%;text-align:center;z-index:7;pointer-events:none}
+#cap span{background:#000c;color:#fff;font:500 2.35cqw/1.45 Heebo,sans-serif;padding:.5cqw 1.4cqw;border-radius:.8cqw;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#cap b{color:var(--mint)}
+#big{position:absolute;inset:0;display:grid;place-items:center;background:#0006;border:0;z-index:9}
+#big i{width:12cqw;height:12cqw;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:5cqw;color:#0a3b5c;padding-left:1cqw;box-shadow:0 1cqw 4cqw #0008}
+#big[hidden]{display:none}
+.ctl{display:flex;gap:6px;align-items:center;padding:8px 10px 10px;color:#fff;background:#000;flex-wrap:wrap}
+.ctl button,.ctl select{background:#ffffff1a;border:0;border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;color:#fff}
+.ctl select{font-size:16px}.ctl select option{color:#000}
+.ctl .t{margin-inline-start:auto;font-size:14px;color:#bbb;direction:ltr}
+.tl{display:flex;gap:3px;padding:10px 10px 0;background:#000;direction:ltr}
+.tl button{flex:var(--w) 1 0;height:16px;border:0;padding:0;background:transparent;display:flex;align-items:center}
+.tl button i{display:block;height:6px;width:100%;background:#ffffff33;border-radius:3px;overflow:hidden;transition:height .15s}
+.tl button:hover i,.tl button:focus-visible i{height:10px}
+.tl b{display:block;height:100%;background:var(--mint);width:0}
+h3.sec{font-size:24px;margin:30px 0 12px}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:start;display:flex;flex-direction:column;gap:6px}
+.cc.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.cc .go{all:unset;cursor:pointer;font:700 17px Rubik,sans-serif}
+.cc .go:focus-visible{outline:3px solid var(--acc)}
+.cc small{color:var(--mut)}
+.cmd{display:flex;gap:6px;align-items:center;margin-top:auto}
+.cmd code{direction:ltr;unicode-bidi:isolate;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:14px "JetBrains Mono",monospace;overflow-x:auto;white-space:nowrap}
+.cp{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 10px;font-size:14px}
+.foot{color:var(--mut);font-size:14px;margin-top:18px}
+@media(max-width:600px){#cap span{font-size:3.4cqw}.ctl .t{display:none}}
+@media(prefers-reduced-motion:reduce){#cur{transition:none}#rip.on{animation:none}.h{transition:none}}
+</style></head>
+<body>
+<div class="wrap">
+ <div class="hd"><div><h1>שחר, בוא נתחיל עם Claude Code</h1><p>סרטון הדרכה קצר. לוחצים Play, מסתכלים, ועושים אותו דבר במחשב.</p></div></div>
+ <div class="player">
+  <div id="stage">
+   <div id="scr"></div>
+   <div id="key"></div>
+   <div id="rip"></div>
+   <svg id="cur" viewBox="0 0 24 24"><path d="M3 2l17 10-7.5 1.5L9 21z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
+   <div id="cap"><span></span></div>
+   <button id="big" aria-label="הפעלה"><i>▶</i></button>
+  </div>
+  <div class="tl" id="tl"></div>
+  <div class="ctl">
+   <button id="pp" aria-label="הפעלה או עצירה">▶</button>
+   <button id="nx" aria-label="שלב הבא">⏭</button>
+   <button id="pv" aria-label="שלב קודם">⏮</button>
+   <button id="rs" aria-label="מההתחלה">↺</button>
+   <select id="sp" aria-label="מהירות"><option value=".75">מהירות 0.75</option><option value="1" selected>מהירות רגילה</option><option value="1.25">מהירות 1.25</option></select>
+   <button id="vo" aria-pressed="true">🔊 קריינות</button>
+   <button id="fs" aria-label="מסך מלא">⛶</button>
+   <span class="t" id="tm">0:00</span>
+  </div>
+ </div>
+ <h3 class="sec">השלבים בסרטון</h3>
+ <div class="ch" id="ch"></div>
+ <p class="foot">יש לך מק? במקום PowerShell פותחים Terminal (Cmd ורווח, מקלידים Terminal), ושורת ההתקנה היא <code dir="ltr">curl -fsSL https://claude.ai/install.sh | bash</code>. כל השאר זהה. הקריינות עובדת רק אם בדפדפן יש קול בעברית. הכתוביות תמיד מופיעות.</p>
+</div>
+<script>
+{
+const P='<span class="g">PS C:\\Users\\Shahar&gt;</span> ';
+const desk=x=>x+'<div class="task"><div class="wl"><i></i><i></i><i></i><i></i></div><div class="sb">חיפוש</div><div class="ic"></div><div class="ic"></div></div>';
+const ps=(b,t='Windows PowerShell')=>`<div class="ps"><div class="tt"><span>${t}</span><span>—  ☐  ✕</span></div><div class="bd">${b}</div></div>`;
+const ln=(id,html='')=>`<div class="l" id="${id}">${html}</div>`;
+const CW='<div class="box"><span class="o">✻</span> Welcome to <b>Claude Code</b>!<br><span class="d">  cwd: C:\\Users\\Shahar\\Desktop\\my-project</span></div>';
+const S=[
+{n:'פותחים',d:'מה נלמד בסרטון',dur:8000,cap:'היי שחר! בסרטון הזה נעבור יחד, צעד אחר צעד, איך מתחילים לעבוד עם <b>Claude Code</b>. פשוט תעשה כמוני.',
+html:'<div class="card"><div><h2>Claude Code</h2><p>מדריך בגובה העיניים לשחר</p><p style="font-size:1.8cqw;color:#9fd">10 שלבים · בערך שתי דקות</p></div></div>',st:[['cur',0,70,75]]},
+{n:'פותחים את החלון הכחול',d:'מקש Windows, מקלידים PowerShell, לוחצים',c:'PowerShell',dur:11000,cap:'לוחצים על <b>מקש Windows</b> במקלדת, מקלידים <b>PowerShell</b>, ולוחצים על התוצאה. נפתח חלון כחול. זה החלון שבו עובדים.',
+html:desk(`<div class="search h" id="se"><div class="in" id="sq"></div><div class="res h" id="re"><div class="psi">&gt;_</div><div><b>Windows PowerShell</b><br><small style="color:#aab">App</small></div></div></div><div class="h" id="w">${ps('')}</div>`),
+st:[['key',700,'⊞ Win','מקש Windows'],['show',1500,'#se',7600],['type',2300,'#sq','PowerShell',7],['show',3900,'#re'],['cur',4300,47,43],['click',5600],['show',6400,'#w'],['cur',6400,80,70]]},
+{n:'מתקינים',d:'מדביקים שורה אחת ולוחצים Enter',c:'irm https://claude.ai/install.ps1 | iex',dur:13000,cap:'מעתיקים את שורת ההתקנה (יש כפתור העתקה למטה), מדביקים בחלון עם <b>קליק ימני</b>, ולוחצים <b>Enter</b>. מחכים כדקה, וזהו, מותקן.',
+html:ps(ln('a',P+'<span id="a1"></span>')+ln('b','<span class="d">Downloading Claude Code...</span>')+ln('c','<span class="g" id="c1"></span>')+ln('e','<span class="y">✔ Claude Code installed!</span>')),
+st:[['show',300,'#a'],['cur',300,30,24],['click',1300],['type',1600,'#a1','irm https://claude.ai/install.ps1 | iex',40],['key',3600,'Enter'],['show',4300,'#b'],['show',4900,'#c'],['type',5000,'#c1','████████████████████ 100%',4],['show',10600,'#e']]},
+{n:'מתחברים לחשבון',d:'כותבים claude ולוחצים Authorize בדפדפן',c:'claude',dur:13000,cap:'כותבים <b>claude</b> ולוחצים Enter. בפעם הראשונה נפתח דפדפן. לוחצים על <b>Authorize</b> כדי להתחבר לחשבון שלך, וחוזרים לחלון הכחול.',
+html:ps(ln('a',P+'<span id="a1"></span>')+ln('b','<span class="d">Opening browser to sign in...</span>')+ln('c','<span class="y">✔ Login successful</span>'))+`<div class="br h" id="br"><div class="bar">🔒<span>claude.ai/oauth/authorize</span></div><div class="in"><div class="h" id="bq"><b style="font-size:2.2cqw">Claude Code רוצה להתחבר לחשבון שלך</b><br><span class="abtn">Authorize</span></div><div class="h" id="ok" style="position:absolute;font:700 2.6cqw Rubik;color:#0f6b5c">✔ התחברת בהצלחה</div></div></div>`,
+st:[['show',300,'#a'],['type',700,'#a1','claude',6],['key',2100,'Enter'],['show',2600,'#b'],['show',3300,'#br',9400],['cur',3300,50,48],['cur',4800,50,56],['click',6300],['show',3300,'#bq',6700],['show',6700,'#ok'],['show',9900,'#c']]},
+{n:'מכינים תיקייה לפרויקט',d:'cd נכנס לתיקייה, mkdir יוצר חדשה',c:'cd Desktop; mkdir my-project; cd my-project; claude',dur:15000,cap:'מכינים תיקייה לפרויקט. <b>cd</b> זה "תיכנס לתיקייה", <b>mkdir</b> זה "תיצור תיקייה חדשה". בסוף כותבים <b>claude</b> והוא נפתח בתוך התיקייה.',
+html:ps(ln('a',P+'<span id="a1"></span>')+ln('b',P.replace('Shahar','Shahar\\Desktop')+'<span id="b1"></span>')+ln('c',P.replace('Shahar','Shahar\\Desktop')+'<span id="c1"></span>')+ln('e',P.replace('Shahar','Shahar\\Desktop\\my-project')+'<span id="e1"></span>')+ln('f',CW)),
+st:[['show',300,'#a'],['type',600,'#a1','cd Desktop',8],['key',2300,'Enter'],['show',2800,'#b'],['type',3100,'#b1','mkdir my-project',9],['key',5200,'Enter'],['show',5700,'#c'],['type',6000,'#c1','cd my-project',9],['key',7800,'Enter'],['show',8300,'#e'],['type',8600,'#e1','claude',6],['key',9900,'Enter'],['show',10600,'#f']]},
+{n:'מבקשים בעברית',d:'כותבים מה רוצים, כמו לחבר',dur:12000,cap:'עכשיו פשוט כותבים לו <b>בעברית רגילה</b> מה רוצים. בלי מילים מסובכות. לוחצים Enter, והוא מתחיל לעבוד.',
+html:ps(CW+ln('a','<span class="o">&gt;</span> <span class="he" id="a1"></span>')+ln('b','<span class="o">●</span> <span class="d">חושב...</span>')+ln('c','<span class="o">●</span> <span class="he">אני אבנה קובץ clock.html עם שעון גדול באמצע המסך.</span>'),'Claude Code'),
+st:[['show',0,'#a'],['type',800,'#a1','תבנה לי דף אינטרנט עם שעון גדול',9],['key',5000,'Enter'],['show',5600,'#b',7600],['show',7600,'#c']]},
+{n:'מאשרים',d:'קוראים מה הוא רוצה לעשות ובוחרים Yes',dur:12000,cap:'לפני שהוא משנה משהו במחשב, <b>הוא שואל אותך</b>. קוראים מה הוא רוצה לעשות. אם זה בסדר, בוחרים <b>Yes</b> ולוחצים Enter.',
+html:ps(CW+'<div class="box"><b>Create file</b> <span class="y">clock.html</span><br>Do you want to create clock.html?<br><div class="opt" id="o1">❯ 1. Yes</div><div class="opt" id="o2">  2. Yes, and don\'t ask again</div><div class="opt" id="o3">  3. No, and tell Claude what to do differently</div></div>'+ln('a','<span class="y">✔ Created clock.html</span>'),'Claude Code'),
+st:[['show',1500,'#o1',5000,'hi'],['show',5000,'#o2',6000,'hi'],['show',6000,'#o1',99999,'hi'],['key',7200,'Enter'],['show',7900,'#a']]},
+{n:'רואים את התוצאה',d:'פותחים את הקובץ ונהנים',dur:9000,cap:'פותחים את הקובץ בתיקייה, והנה דף עם שעון. <b>בלי לכתוב שורת קוד אחת!</b>',
+html:desk(`<div class="br" style="top:7%;height:76%"><div class="bar">📄<span>C:/Users/Shahar/Desktop/my-project/clock.html</span></div><div class="in"><div><div class="clk" data-clk></div><div style="font-size:2cqw;color:#555;margin-top:1cqw">השעון של שחר</div></div></div></div>`),st:[['cur',0,75,65]]},
+{n:'עוצרים עם Esc',d:'כשהוא עושה משהו שלא רצית',dur:10000,cap:'טעית, או שהוא עושה משהו שלא רצית? לוחצים <b>Esc</b> והוא עוצר מיד. אחר כך פשוט מסבירים לו מה כן.',
+html:ps(CW+'<div><span class="o">●</span> <span class="he">מוחק את כל התמונות הישנות...</span></div>'+ln('a','<span class="y">⏹ Interrupted · What should Claude do instead?</span>')+ln('b','<span class="o">&gt;</span> <span class="he" id="b1"></span>'),'Claude Code'),
+st:[['key',2200,'Esc','עצור!'],['show',2800,'#a'],['show',4200,'#b'],['type',4400,'#b1','לא למחוק! רק להעביר לתיקייה חדשה',9]]},
+{n:'פקודות עם לוכסן',d:'/help, /clear, /exit',c:'/help',dur:13000,cap:'מה שמתחיל ב<b>לוכסן /</b> הוא פקודה מיוחדת. <b>/help</b> כשאבודים, <b>/clear</b> כדי להתחיל נושא חדש, <b>/exit</b> כדי לצאת.',
+html:ps(CW+'<div><span class="o">&gt;</span> <span id="a1"></span></div>'+ln('m','<div class="box"><div class="opt" id="h1">/help    <span class="d he">עזרה ורשימת פקודות</span></div><div class="opt" id="h2">/clear   <span class="d he">שיחה חדשה ונקייה</span></div><div class="opt" id="h3">/exit    <span class="d he">יציאה</span></div></div>'),'Claude Code'),
+st:[['type',800,'#a1','/',2],['show',1500,'#m'],['show',3200,'#h1',6000,'hi'],['show',6000,'#h2',8800,'hi'],['show',8800,'#h3',99999,'hi']]},
+{n:'סיכום',d:'חמשת הכללים',dur:12000,cap:'זהו שחר, זה כל מה שצריך! נסה בעצמך, ואם נתקעת, פשוט תכתוב לו: <b>תסביר לי כמו למתחיל</b>.',
+html:'<div class="card" style="padding-bottom:12cqw"><div><h2 style="font-size:4.4cqw">חמשת הכללים של שחר</h2><ol class="rules"><li><b>פותחים</b> את PowerShell</li><li><b>cd</b> לתיקייה, ואז <b>claude</b></li><li><b>כותבים בעברית</b> מה רוצים</li><li><b>קוראים</b> לפני שמאשרים Yes</li><li><b>Esc</b> כדי לעצור</li></ol></div></div>',st:[]}
+];
+for(const s of S)s.dur=Math.max(s.dur,s.cap.replace(/<[^>]+>/g,'').length*78);
+const $=s=>document.querySelector(s),scr=$('#scr'),key=$('#key'),cur=$('#cur'),rip=$('#rip'),cap=$('#cap span'),tl=$('#tl'),pp=$('#pp'),big=$('#big');
+let si=0,el=0,playing=false,last=performance.now(),rate=1,voice=true,ripT=-1,keyL='';
+const total=S.reduce((a,s)=>a+s.dur,0);
+tl.innerHTML=S.map((s,i)=>`<button data-i="${i}" style="--w:${s.dur}" aria-label="${s.n}"><i><b></b></i></button>`).join('');
+$('#ch').innerHTML=S.map((s,i)=>`<div class="cc" data-i="${i}"><button class="go" data-i="${i}">${s.n}</button><small>${s.d}</small>${s.c?`<div class="cmd"><code>${s.c}</code><button class="cp" data-c="${s.c.replace(/"/g,'&quot;')}">העתק</button></div>`:''}</div>`).join('');
+function speak(){try{speechSynthesis.cancel();if(!voice||!playing)return;const u=new SpeechSynthesisUtterance(S[si].cap.replace(/<[^>]+>/g,''));u.lang='he-IL';u.rate=.95*rate;speechSynthesis.speak(u)}catch(e){}}
+function load(i){si=i;el=0;scr.innerHTML=S[i].html;cap.innerHTML=S[i].cap;for(const b of cap.querySelectorAll('b'))b.dir='auto';ripT=-1;
+ for(const c of document.querySelectorAll('.cc'))c.classList.toggle('cur',+c.dataset.i===i);speak();frame()}
+function frame(){const s=S[si];let cx=null,cy=null,k=null;
+ for(const t of s.st){const [ty,at]=t;
+  if(ty==='show'){for(const e of scr.querySelectorAll(t[2]))e.classList.toggle(t[4]||'on',el>=at&&el<(t[3]||1e9))}
+  else if(ty==='type'){const e=scr.querySelector(t[2]);if(e)e.textContent=t[3].slice(0,Math.max(0,Math.floor((el-at)/1000*t[4])))}
+  else if(ty==='cur'&&el>=at){cx=t[2];cy=t[3]}
+  else if(ty==='key'&&el>=at&&el<at+1400)k=t;
+  else if(ty==='click'&&el>=at&&ripT!==at&&el<at+300){ripT=at;rip.style.left=cur.style.left;rip.style.top=cur.style.top;rip.classList.remove('on');void rip.offsetWidth;rip.classList.add('on')}}
+ if(cx!==null){cur.style.left=cx+'%';cur.style.top=cy+'%'}
+ const kl=k?k[2]+(k[3]||''):'';if(kl!==keyL){keyL=kl;if(k)key.innerHTML=k[2]+(k[3]?`<small>${k[3]}</small>`:'');key.classList.toggle('on',!!k)}
+ for(const c of scr.querySelectorAll('[data-clk]'))c.textContent=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const bs=tl.querySelectorAll('b');bs.forEach((b,i)=>b.style.width=(i<si?100:i>si?0:Math.min(100,el/s.dur*100))+'%');
+ const done=S.slice(0,si).reduce((a,x)=>a+x.dur,0)+el,f=ms=>{const x=Math.round(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+ $('#tm').textContent=f(done)+' / '+f(total)}
+function loop(ts){const dt=Math.min(100,ts-last);last=ts;
+ if(playing){el+=dt*rate;if(el>=S[si].dur){if(si<S.length-1)load(si+1);else{el=S[si].dur;setPlay(false)}}}
+ frame();requestAnimationFrame(loop)}
+function setPlay(p){if(p&&si===S.length-1&&el>=S[si].dur)load(0);playing=p;pp.textContent=p?'⏸':'▶';big.hidden=p;if(p)speak();else try{speechSynthesis.cancel()}catch(e){}}
+pp.onclick=()=>setPlay(!playing);big.onclick=()=>setPlay(true);
+$('#stage').addEventListener('click',e=>{if(e.target!==big&&!big.contains(e.target))setPlay(!playing)});
+$('#nx').onclick=()=>{if(si<S.length-1)load(si+1)};$('#pv').onclick=()=>load(el>1500||si===0?si:si-1);$('#rs').onclick=()=>{load(0);setPlay(true)};
+$('#sp').onchange=e=>{rate=+e.target.value;speak()};
+$('#vo').onclick=e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'🔊 קריינות':'🔇 בלי קול';speak()};
+$('#fs').onclick=()=>{const p=document.querySelector('.player');try{document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})}catch(e){}};
+tl.onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)};
+$('#ch').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c){try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='הועתק ✓'}catch(x){b.textContent='לא ניתן'}setTimeout(()=>b.textContent='העתק',1400)}
+ else{load(+b.dataset.i);setPlay(true);document.querySelector('.player').scrollIntoView({behavior:'smooth'})}};
+addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){e.preventDefault();setPlay(!playing)}if(e.key==='ArrowLeft'&&si<S.length-1)load(si+1);if(e.key==='ArrowRight'&&si>0)load(si-1)});
+window.__tut={S,load,setPlay,total};
+load(0);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
