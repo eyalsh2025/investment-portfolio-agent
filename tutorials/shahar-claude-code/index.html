@@ -112,7 +112,7 @@ h3.sec{font-size:24px;margin:30px 0 12px}
  </div>
  <h3 class="sec">השלבים בסרטון</h3>
  <div class="ch" id="ch"></div>
- <p class="foot">יש לך מק? במקום PowerShell פותחים Terminal (Cmd ורווח, מקלידים Terminal), ושורת ההתקנה היא <code dir="ltr">curl -fsSL https://claude.ai/install.sh | bash</code>. כל השאר זהה. הקריינות עובדת רק אם בדפדפן יש קול בעברית. הכתוביות תמיד מופיעות.</p>
+ <p class="foot">יש לך מק? במקום PowerShell פותחים Terminal (Cmd ורווח, מקלידים Terminal), ושורת ההתקנה היא <code dir="ltr">curl -fsSL https://claude.ai/install.sh | bash</code>. כל השאר זהה. יש קריינות בעברית, ואפשר לכבות אותה בכפתור 🔊.</p>
 </div>
 <script>
 {
@@ -123,7 +123,7 @@ const ln=(id,html='')=>`<div class="l" id="${id}">${html}</div>`;
 const CW='<div class="box"><span class="o">✻</span> Welcome to <b>Claude Code</b>!<br><span class="d">  cwd: C:\\Users\\Shahar\\Desktop\\my-project</span></div>';
 const S=[
 {n:'פותחים',d:'מה נלמד בסרטון',dur:8000,cap:'היי שחר! בסרטון הזה נעבור יחד, צעד אחר צעד, איך מתחילים לעבוד עם <b>Claude Code</b>. פשוט תעשה כמוני.',
-html:'<div class="card"><div><h2>Claude Code</h2><p>מדריך בגובה העיניים לשחר</p><p style="font-size:1.8cqw;color:#9fd">10 שלבים · בערך שתי דקות</p></div></div>',st:[['cur',0,70,75]]},
+html:'<div class="card"><div><h2>Claude Code</h2><p>מדריך בגובה העיניים לשחר</p><p style="font-size:1.8cqw;color:#9fd">10 שלבים · בערך שתי דקות וחצי · עם קול</p></div></div>',st:[['cur',0,70,75]]},
 {n:'פותחים את החלון הכחול',d:'מקש Windows, מקלידים PowerShell, לוחצים',c:'PowerShell',dur:11000,cap:'לוחצים על <b>מקש Windows</b> במקלדת, מקלידים <b>PowerShell</b>, ולוחצים על התוצאה. נפתח חלון כחול. זה החלון שבו עובדים.',
 html:desk(`<div class="search h" id="se"><div class="in" id="sq"></div><div class="res h" id="re"><div class="psi">&gt;_</div><div><b>Windows PowerShell</b><br><small style="color:#aab">App</small></div></div></div><div class="h" id="w">${ps('')}</div>`),
 st:[['key',700,'⊞ Win','מקש Windows'],['show',1500,'#se',7600],['type',2300,'#sq','PowerShell',7],['show',3900,'#re'],['cur',4300,47,43],['click',5600],['show',6400,'#w'],['cur',6400,80,70]]},
@@ -153,13 +153,14 @@ st:[['type',800,'#a1','/',2],['show',1500,'#m'],['show',3200,'#h1',6000,'hi'],['
 {n:'סיכום',d:'חמשת הכללים',dur:12000,cap:'זהו שחר, זה כל מה שצריך! נסה בעצמך, ואם נתקעת, פשוט תכתוב לו: <b>תסביר לי כמו למתחיל</b>.',
 html:'<div class="card" style="padding-bottom:12cqw"><div><h2 style="font-size:4.4cqw">חמשת הכללים של שחר</h2><ol class="rules"><li><b>פותחים</b> את PowerShell</li><li><b>cd</b> לתיקייה, ואז <b>claude</b></li><li><b>כותבים בעברית</b> מה רוצים</li><li><b>קוראים</b> לפני שמאשרים Yes</li><li><b>Esc</b> כדי לעצור</li></ol></div></div>',st:[]}
 ];
-for(const s of S)s.dur=Math.max(s.dur,s.cap.replace(/<[^>]+>/g,'').length*78);
+const AD=[9012,10057,14002,13401,12069,8281,10710,6374,10318,12095,9273];S.forEach((s,i)=>s.dur=Math.max(s.dur,AD[i]+1200));
+const au=new Audio();au.preload='auto';
 const $=s=>document.querySelector(s),scr=$('#scr'),key=$('#key'),cur=$('#cur'),rip=$('#rip'),cap=$('#cap span'),tl=$('#tl'),pp=$('#pp'),big=$('#big');
 let si=0,el=0,playing=false,last=performance.now(),rate=1,voice=true,ripT=-1,keyL='';
 const total=S.reduce((a,s)=>a+s.dur,0);
 tl.innerHTML=S.map((s,i)=>`<button data-i="${i}" style="--w:${s.dur}" aria-label="${s.n}"><i><b></b></i></button>`).join('');
 $('#ch').innerHTML=S.map((s,i)=>`<div class="cc" data-i="${i}"><button class="go" data-i="${i}">${s.n}</button><small>${s.d}</small>${s.c?`<div class="cmd"><code>${s.c}</code><button class="cp" data-c="${s.c.replace(/"/g,'&quot;')}">העתק</button></div>`:''}</div>`).join('');
-function speak(){try{speechSynthesis.cancel();if(!voice||!playing)return;const u=new SpeechSynthesisUtterance(S[si].cap.replace(/<[^>]+>/g,''));u.lang='he-IL';u.rate=.95*rate;speechSynthesis.speak(u)}catch(e){}}
+function speak(){try{au.pause();au.src='a'+si+'.mp3';au.playbackRate=rate;au.muted=!voice;if(playing)au.play().catch(()=>{})}catch(e){}}
 function load(i){si=i;el=0;scr.innerHTML=S[i].html;cap.innerHTML=S[i].cap;for(const b of cap.querySelectorAll('b'))b.dir='auto';ripT=-1;
  for(const c of document.querySelectorAll('.cc'))c.classList.toggle('cur',+c.dataset.i===i);speak();frame()}
 function frame(){const s=S[si];let cx=null,cy=null,k=null;
@@ -178,12 +179,12 @@ function frame(){const s=S[si];let cx=null,cy=null,k=null;
 function loop(ts){const dt=Math.min(100,ts-last);last=ts;
  if(playing){el+=dt*rate;if(el>=S[si].dur){if(si<S.length-1)load(si+1);else{el=S[si].dur;setPlay(false)}}}
  frame();requestAnimationFrame(loop)}
-function setPlay(p){if(p&&si===S.length-1&&el>=S[si].dur)load(0);playing=p;pp.textContent=p?'⏸':'▶';big.hidden=p;if(p)speak();else try{speechSynthesis.cancel()}catch(e){}}
+function setPlay(p){if(p&&si===S.length-1&&el>=S[si].dur)load(0);playing=p;pp.textContent=p?'⏸':'▶';big.hidden=p;try{if(p){au.playbackRate=rate;au.muted=!voice;au.play().catch(()=>{})}else au.pause()}catch(e){}}
 pp.onclick=()=>setPlay(!playing);big.onclick=()=>setPlay(true);
 $('#stage').addEventListener('click',e=>{if(e.target!==big&&!big.contains(e.target))setPlay(!playing)});
 $('#nx').onclick=()=>{if(si<S.length-1)load(si+1)};$('#pv').onclick=()=>load(el>1500||si===0?si:si-1);$('#rs').onclick=()=>{load(0);setPlay(true)};
-$('#sp').onchange=e=>{rate=+e.target.value;speak()};
-$('#vo').onclick=e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'🔊 קריינות':'🔇 בלי קול';speak()};
+$('#sp').onchange=e=>{rate=+e.target.value;au.playbackRate=rate};
+$('#vo').onclick=e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'🔊 קריינות':'🔇 בלי קול';au.muted=!voice};
 $('#fs').onclick=()=>{const p=document.querySelector('.player');try{document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})}catch(e){}};
 tl.onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)};
 $('#ch').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
