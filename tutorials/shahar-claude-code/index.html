@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>שחר לומד Claude Code</title>
+<title>שחר מכיר את Claude Code</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a friend sitting next to Shahar, "now you press here"; short, warm, zero jargon
-   IDEA: a screen recording tutorial, like a YouTube how-to with big subtitles
-   PICTURE: the player itself: a simulated Windows screen with cursor, keys and typing
-   COLOUR and TYPE: near-black player, Windows teal desktop, mint accents; Rubik + Heebo
-   LAYOUT: player first and large, chapter cards below to jump or copy commands */
+/* VOICE: a friend next to Shahar pointing at the screen: "this button, then this one"
+   IDEA: a narrated screen recording of the Claude desktop app, YouTube how-to style
+   PICTURE: the player: a mock of the Code tab with cursor, menus, highlights and keys
+   COLOUR and TYPE: warm off-white app on a deep teal desk, mint and amber highlights; Rubik + Heebo
+   LAYOUT: player first, chapter cards with shortcuts below */
 :root{color-scheme:light dark;--bg:light-dark(#f2f5f4,#0b0f0f);--ink:light-dark(#111b1a,#e8f0ee);--mut:light-dark(#566563,#9db0ac);--card:light-dark(#fff,#151d1c);--line:light-dark(#dbe4e1,#24302e);--mint:#b8f5d0;--acc:light-dark(#0f6b5c,#7fe3b0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -19,48 +19,82 @@ h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.1;margin:0;text-wrap:b
 button,select{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1120px;margin:auto;padding:clamp(16px,3vw,32px) max(3vw,12px)}
-.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;margin-bottom:16px}
-.hd h1{font-size:clamp(28px,4vw,42px)}.hd p{margin:4px 0 0;color:var(--mut)}
+.hd h1{font-size:clamp(28px,4vw,42px)}.hd p{margin:4px 0 16px;color:var(--mut)}
 .player{background:#000;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px #0008}
-#stage{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:linear-gradient(150deg,#0e6e78,#0a3b5c 60%,#132a4a);font-size:1.7cqw;user-select:none}
+#stage{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:linear-gradient(150deg,#0e5e66,#0a3b5c 60%,#132a4a);user-select:none}
 #scr{position:absolute;inset:0}
-.task{position:absolute;inset:auto 0 0 0;height:7%;background:#141826e6;display:flex;align-items:center;justify-content:center;gap:1.4cqw}
-.wl{display:grid;grid-template-columns:1fr 1fr;gap:.25cqw;width:2.2cqw}.wl i{aspect-ratio:1;background:#4cc2ff}
-.task .sb{width:18cqw;height:2.6cqw;border-radius:2cqw;background:#2a3042;color:#aab;font-size:1.2cqw;display:flex;align-items:center;padding:0 1cqw}
-.task .ic{width:2.4cqw;height:2.4cqw;border-radius:.5cqw;background:#2b5797}.task .ic+.ic{background:#e8a33c}
-.h{opacity:0;transition:opacity .35s,transform .35s}.h.on{opacity:1}
-.search{position:absolute;left:28%;top:18%;width:44%;background:#1f2432;border-radius:1.2cqw;padding:1.6cqw;color:#eee;direction:ltr;text-align:left;transform:translateY(2cqw)}.search.on{transform:none}
-.search .in{background:#2c3245;border-radius:.6cqw;padding:.8cqw 1cqw;border-bottom:.25cqw solid #4cc2ff;min-height:3.4cqw}
-.search .res{display:flex;gap:1.2cqw;align-items:center;margin-top:1.4cqw;padding:1cqw;border-radius:.6cqw;background:#323a52}
-.psi{width:3.4cqw;height:3.4cqw;border-radius:.5cqw;background:#012456;color:#fff;display:grid;place-items:center;font:700 1.4cqw "JetBrains Mono",monospace}
-.ps{position:absolute;left:7%;top:5%;width:86%;height:80%;background:#012456;border-radius:.8cqw;overflow:hidden;box-shadow:0 2cqw 4cqw #0007;direction:ltr;text-align:left;color:#e6eef8;font:1.55cqw/1.65 "JetBrains Mono",Consolas,monospace}
-.ps .tt{background:#f3f3f3;color:#222;font:1.2cqw Heebo,sans-serif;padding:.6cqw 1cqw;display:flex;justify-content:space-between}
-.ps .bd{padding:1.2cqw 1.6cqw}
-.l{display:none;white-space:pre-wrap}.l.on{display:block}
-.y{color:#ffe08a}.g{color:#7fe3b0}.d{color:#8fa6c6}.o{color:#f0a96b}
-.box{border:.15cqw solid #e8a33c;border-radius:.6cqw;padding:.8cqw 1.2cqw;margin:.4cqw 0}
-.opt.hi{background:#2f5ea8;border-radius:.3cqw}
-.he{direction:rtl;unicode-bidi:isolate;font-family:Heebo,sans-serif}
-.br{position:absolute;left:20%;top:10%;width:60%;height:70%;background:#fff;color:#222;border-radius:.9cqw;overflow:hidden;box-shadow:0 2cqw 5cqw #0008}
-.br .bar{background:#e9ecef;padding:.7cqw 1cqw;font-size:1.15cqw;display:flex;gap:.6cqw;align-items:center}.br .bar span{background:#fff;border-radius:1cqw;padding:.2cqw 1cqw;flex:1;direction:ltr;text-align:left}
-.br .in{display:grid;place-items:center;height:85%;text-align:center;padding:2cqw}
-.abtn{display:inline-block;background:#c96442;color:#fff;border-radius:.6cqw;padding:.9cqw 2.4cqw;font-weight:700;margin-top:1.6cqw}
-.clk{font:800 9cqw/1 Rubik,sans-serif;color:#0f6b5c;direction:ltr}
-.card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:4cqw}
-.card h2{font-size:6cqw}.card p{font-size:2.3cqw;margin:1cqw 0 0;color:#cdeee2}
-.rules{list-style:none;padding:0;margin:2cqw auto 0;text-align:start;font-size:2.1cqw;display:grid;gap:1cqw;width:fit-content}
-.rules li{background:#ffffff1a;border-radius:1cqw;padding:.8cqw 1.6cqw}.rules b{color:var(--mint)}
-#key{position:absolute;top:7%;left:50%;transform:translate(-50%,-1cqw) scale(.9);background:linear-gradient(#fafafa,#d9dde3);color:#111;border-radius:1cqw;box-shadow:0 .5cqw 0 #8a929c,0 1.5cqw 3cqw #0008;padding:1.2cqw 3cqw;font:800 3cqw Rubik,sans-serif;opacity:0;transition:.2s;direction:ltr;z-index:5}
+.h{opacity:0;transition:opacity .3s}.h.on{opacity:1}
+.app{position:absolute;left:3%;top:3%;width:94%;height:77%;background:#faf9f5;color:#1f1e1b;border-radius:1cqw;overflow:hidden;box-shadow:0 2cqw 5cqw #0007;font:1.25cqw/1.5 Heebo,Inter,sans-serif;direction:ltr;text-align:left}
+.app>*{position:absolute}.app>.wr{inset:0;pointer-events:none}.menu,.pbn,.pc{position:absolute}
+.tb{left:0;right:0;top:0;height:6%;background:#efede6;display:flex;align-items:center;gap:.6cqw;padding:0 1cqw;border-bottom:1px solid #e2dfd5}
+.tb i{width:1cqw;height:1cqw;border-radius:50%;background:#e86a5a}.tb i+i{background:#e8c25a}.tb i+i+i{background:#5ac98a}
+.tb .tt{margin-left:auto;margin-right:auto;display:flex;gap:.3cqw;background:#e4e1d8;border-radius:.6cqw;padding:.2cqw}.tb .tt b{padding:.1cqw 1.2cqw;border-radius:.5cqw;font-weight:500;color:#77746b}.tb .tt b.on{background:#fff;color:#1f1e1b}
+.sd{left:0;top:6%;bottom:0;width:19%;background:#f3f1ea;border-right:1px solid #e2dfd5;padding:1cqw}
+.new{background:#fff;border:1px solid #dcd8cc;border-radius:.6cqw;padding:.5cqw .8cqw;font-weight:700}
+.sl{color:#8a877d;font-size:1cqw;margin:1.4cqw 0 .4cqw}
+.se{padding:.45cqw .7cqw;border-radius:.5cqw;direction:rtl;text-align:right;font-size:1.2cqw}.se.cur{background:#e6e3d9;font-weight:700}
+.cz{position:absolute;bottom:1cqw;left:1cqw;color:#77746b}
+.chat{left:19%;right:0;top:6%;bottom:28%;padding:1.4cqw 3cqw;overflow:hidden}
+.wp .chat{right:42%}
+.u{direction:rtl;text-align:right;background:#ece9df;border-radius:1cqw;padding:.6cqw 1.2cqw;margin:0 0 1cqw auto;width:fit-content;max-width:80%}
+.c{direction:rtl;text-align:right;margin:0 0 .7cqw;font-size:1.3cqw}
+.c .k{color:#c96442;font-weight:700}
+.hello{position:absolute;inset:0;display:grid;place-items:center;font:500 2.6cqw Rubik;color:#3d3a33;direction:rtl}
+.pb{left:21%;right:2%;top:73%;height:16%;background:#fff;border:1px solid #d6d2c6;border-radius:1cqw;padding:1cqw 1.2cqw;direction:rtl;text-align:right;font-size:1.4cqw;color:#1f1e1b}
+.wp .pb{right:44%}
+.ph{color:#9a968b}
+.rw{left:21%;right:2%;top:90.5%;height:7%;display:flex;align-items:center;gap:.8cqw}
+.wp .rw{right:44%}
+.pl,.mc{width:2.4cqw;height:2.4cqw;border-radius:50%;border:1px solid #d6d2c6;display:grid;place-items:center;background:#fff;font-weight:700}
+.mc svg{width:1.3cqw}
+.mc.live{background:#c96442;border-color:#c96442}.mc.live svg path{fill:#fff}
+.ms,.mp{position:absolute;top:90.5%;height:5.6%;border:1px solid #d6d2c6;background:#fff;border-radius:.6cqw;display:flex;align-items:center;justify-content:center;gap:.4cqw;font-weight:700}
+.ms{right:15%;width:13%}.mp{right:2%;width:12%}
+.wp .ms{right:57%}.wp .mp{right:44%}
+.ms span,.mp span{display:none}.ms span.on,.mp span.on{display:inline}
+.menu{background:#fff;border:1px solid #d6d2c6;border-radius:.9cqw;box-shadow:0 1cqw 3cqw #0003;z-index:3}
+.mi{position:absolute;z-index:4;border-radius:.6cqw;padding:0 1cqw;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.mi b{font-size:1.35cqw}.mi small{direction:rtl;text-align:right;color:#6e6a60;font-size:1.1cqw}
+.mi.hl,.hl{box-shadow:0 0 0 .35cqw #ffcc4d;background:#fff6d8}
+.tag{z-index:5;transform:translate(-50%,-100%);background:#ffcc4d;color:#2a2000;font:700 1.5cqw Heebo;direction:rtl;padding:.4cqw 1.2cqw;border-radius:.7cqw;white-space:nowrap}
+.tag:after{content:"";position:absolute;left:50%;bottom:-.8cqw;border:.5cqw solid transparent;border-top-color:#ffcc4d;transform:translateX(-50%)}
+.pane{left:58%;right:0;top:6%;bottom:0;border-left:1px solid #d6d2c6;background:#fff}
+.pt{display:flex;gap:1cqw;padding:.5cqw 1cqw;background:#f3f1ea;border-bottom:1px solid #e2dfd5;font-size:1.1cqw;color:#77746b}.pt b{color:#1f1e1b}
+.url{margin:.6cqw 1cqw;background:#f3f1ea;border-radius:.6cqw;padding:.3cqw .8cqw;font-size:1.05cqw;color:#6e6a60}
+.site{margin:0 1cqw;border-radius:.6cqw;overflow:hidden;border:1px solid #eee;direction:rtl;text-align:center}
+.site .sh{background:#f6d3dc;padding:1.2cqw;font:800 2.2cqw Rubik;color:#7a2445}
+.fl{display:flex;justify-content:center;gap:1.2cqw;padding:1.6cqw}
+.fl i{width:5cqw;height:5cqw;border-radius:50%;background:radial-gradient(circle,#ffd36b 22%,#f28aa8 24% 60%,#e2577f 62%)}
+.fl i:nth-child(2){background:radial-gradient(circle,#ffd36b 22%,#b9a3f0 24% 60%,#8e72e0 62%)}
+.fl i:nth-child(3){background:radial-gradient(circle,#ffd36b 22%,#ffb07a 24% 60%,#f2824a 62%)}
+.ob{display:inline-block;background:#7a2445;color:#fff;border-radius:.6cqw;padding:.6cqw 2cqw;font-weight:700;margin-bottom:1.6cqw}
+.df{font:1.15cqw/1.7 "JetBrains Mono",monospace;margin:.6cqw 1cqw}
+.df div{padding:0 .6cqw;white-space:pre}.df .a{background:#e3f6e8;color:#185c2c}.df .r{background:#fbe5e3;color:#8b2a1e}
+.cmt{margin:.6cqw 1cqw;border:1px solid #d6d2c6;border-radius:.6cqw;padding:.6cqw .9cqw;direction:rtl;text-align:right;font-size:1.2cqw;background:#fffdf5}
+.pc{left:21%;right:4%;top:20%;height:52%;background:#fff;border:1px solid #d6d2c6;border-radius:1cqw;padding:1.2cqw 1.6cqw;direction:rtl;text-align:right}
+.pc ol{margin:.4cqw 0 0;padding-right:2cqw}
+.pbn{left:23%;width:40%;height:6%;border:1px solid #d6d2c6;border-radius:.6cqw;background:#fff;display:flex;align-items:center;padding:0 1cqw;font-weight:500;z-index:2}
+.pbn.pri{background:#1f1e1b;color:#fff;border-color:#1f1e1b}
+.chg{display:inline-block;border:1px solid #d6d2c6;border-radius:.6cqw;padding:.3cqw .9cqw;direction:ltr;background:#fff;font-weight:700}
+.chg .p{color:#1d7a3a}.chg .m{color:#b3392a}
+.cl{direction:rtl;text-align:right;display:grid;gap:.6cqw;margin-top:1cqw}
+.cl div{display:flex;gap:1.2cqw;align-items:center;background:#fff;border:1px solid #e2dfd5;border-radius:.7cqw;padding:.5cqw 1cqw}
+.cl code{direction:ltr;font:600 1.35cqw "JetBrains Mono",monospace;color:#c96442;min-width:11cqw;text-align:left}
+.card{position:absolute;inset:0 0 18% 0;display:grid;place-items:center;text-align:center;color:#fff;padding:3cqw}
+.card h2{font-size:5.4cqw}.card p{font-size:2.2cqw;margin:1cqw 0 0;color:#cdeee2}
+.rules{list-style:none;padding:0;margin:1.6cqw auto 0;text-align:start;font-size:1.95cqw;display:grid;gap:.8cqw;width:fit-content}
+.rules li{background:#ffffff1a;border-radius:1cqw;padding:.6cqw 1.6cqw}.rules b{color:var(--mint)}
+#key{position:absolute;top:8%;left:50%;transform:translate(-50%,-1cqw);background:linear-gradient(#fafafa,#d9dde3);color:#111;border-radius:1cqw;box-shadow:0 .5cqw 0 #8a929c,0 1.5cqw 3cqw #0008;padding:1cqw 2.6cqw;font:800 2.8cqw Rubik,sans-serif;opacity:0;transition:.2s;direction:ltr;z-index:8;white-space:nowrap}
 #key.on{opacity:1;transform:translate(-50%,0)}
-#key small{display:block;font:500 1.2cqw Heebo;color:#555;text-align:center}
-#cur{position:absolute;width:2.6cqw;transition:left .9s cubic-bezier(.4,.1,.2,1),top .9s cubic-bezier(.4,.1,.2,1);z-index:6;filter:drop-shadow(0 .3cqw .4cqw #0009);left:60%;top:60%}
-#rip{position:absolute;width:4cqw;height:4cqw;border-radius:50%;border:.4cqw solid #ffe08a;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:5}
+#key small{display:block;font:500 1.2cqw Heebo;color:#555;text-align:center;direction:rtl}
+#cur{position:absolute;width:2.4cqw;transition:left .9s cubic-bezier(.4,.1,.2,1),top .9s cubic-bezier(.4,.1,.2,1);z-index:9;filter:drop-shadow(0 .3cqw .4cqw #0009);left:120%;top:60%}
+#rip{position:absolute;width:4cqw;height:4cqw;border-radius:50%;border:.4cqw solid #ffcc4d;transform:translate(-50%,-50%) scale(.3);opacity:0;z-index:8}
 #rip.on{animation:rip .6s}
 @keyframes rip{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-#cap{position:absolute;left:5%;right:5%;bottom:9.5%;text-align:center;z-index:7;pointer-events:none}
-#cap span{background:#000c;color:#fff;font:500 2.35cqw/1.45 Heebo,sans-serif;padding:.5cqw 1.4cqw;border-radius:.8cqw;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#cap{position:absolute;left:4%;right:4%;top:81.5%;bottom:2%;display:grid;place-items:center;text-align:center;z-index:7;pointer-events:none}
+#cap span{color:#fff;font:500 2.15cqw/1.4 Heebo,sans-serif;text-wrap:balance}
 #cap b{color:var(--mint)}
-#big{position:absolute;inset:0;display:grid;place-items:center;background:#0006;border:0;z-index:9}
+#big{position:absolute;inset:0;display:grid;place-items:center;background:#0006;border:0;z-index:10}
 #big i{width:12cqw;height:12cqw;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-size:5cqw;color:#0a3b5c;padding-left:1cqw;box-shadow:0 1cqw 4cqw #0008}
 #big[hidden]{display:none}
 .ctl{display:flex;gap:6px;align-items:center;padding:8px 10px 10px;color:#fff;background:#000;flex-wrap:wrap}
@@ -79,16 +113,14 @@ h3.sec{font-size:24px;margin:30px 0 12px}
 .cc .go{all:unset;cursor:pointer;font:700 17px Rubik,sans-serif}
 .cc .go:focus-visible{outline:3px solid var(--acc)}
 .cc small{color:var(--mut)}
-.cmd{display:flex;gap:6px;align-items:center;margin-top:auto}
-.cmd code{direction:ltr;unicode-bidi:isolate;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:14px "JetBrains Mono",monospace;overflow-x:auto;white-space:nowrap}
-.cp{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:40px;padding:0 10px;font-size:14px}
-.foot{color:var(--mut);font-size:14px;margin-top:18px}
-@media(max-width:600px){#cap span{font-size:3.4cqw}.ctl .t{display:none}}
+kbd{direction:ltr;unicode-bidi:isolate;display:inline-block;width:fit-content;background:var(--bg);border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;padding:2px 9px;font:600 14px "JetBrains Mono",monospace;margin-top:auto}
+.foot{color:var(--mut);font-size:15px;margin-top:18px}
+@media(max-width:600px){#cap span{font-size:3cqw}.ctl .t{display:none}}
 @media(prefers-reduced-motion:reduce){#cur{transition:none}#rip.on{animation:none}.h{transition:none}}
 </style></head>
 <body>
 <div class="wrap">
- <div class="hd"><div><h1>שחר, בוא נתחיל עם Claude Code</h1><p>סרטון הדרכה קצר. לוחצים Play, מסתכלים, ועושים אותו דבר במחשב.</p></div></div>
+ <div class="hd"><h1>שחר, ככה מנצלים את Claude Code עד הסוף</h1><p>סרטון קצר עם קול: מודלים, מצבי עבודה, החלונות של האפליקציה שלך, ופקודות שימושיות.</p></div>
  <div class="player">
   <div id="stage">
    <div id="scr"></div>
@@ -112,67 +144,82 @@ h3.sec{font-size:24px;margin:30px 0 12px}
  </div>
  <h3 class="sec">השלבים בסרטון</h3>
  <div class="ch" id="ch"></div>
- <p class="foot">יש לך מק? במקום PowerShell פותחים Terminal (Cmd ורווח, מקלידים Terminal), ושורת ההתקנה היא <code dir="ltr">curl -fsSL https://claude.ai/install.sh | bash</code>. כל השאר זהה. יש קריינות בעברית, ואפשר לכבות אותה בכפתור 🔊.</p>
+ <p class="foot">הקיצורים כתובים כמו בווינדוס. במק לוחצים Cmd במקום Ctrl. שמות הכפתורים יכולים להשתנות קצת בין גרסאות של האפליקציה.</p>
 </div>
 <script>
 {
-const P='<span class="g">PS C:\\Users\\Shahar&gt;</span> ';
-const desk=x=>x+'<div class="task"><div class="wl"><i></i><i></i><i></i><i></i></div><div class="sb">חיפוש</div><div class="ic"></div><div class="ic"></div></div>';
-const ps=(b,t='Windows PowerShell')=>`<div class="ps"><div class="tt"><span>${t}</span><span>—  ☐  ✕</span></div><div class="bd">${b}</div></div>`;
-const ln=(id,html='')=>`<div class="l" id="${id}">${html}</div>`;
-const CW='<div class="box"><span class="o">✻</span> Welcome to <b>Claude Code</b>!<br><span class="d">  cwd: C:\\Users\\Shahar\\Desktop\\my-project</span></div>';
+const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z" fill="#1f1e1b"/></svg>';
+const at=(x,y,w,h)=>`left:${x}%;top:${y}%;${w?`width:${w}%;`:''}${h?`height:${h}%;`:''}`;
+function menu(left,top,w,items){return `<div class="menu" style="${at(left,top-1,w,items.length*8+2)}"></div>`+items.map((it,i)=>`<div class="mi" id="${it[0]}" style="${at(left+.5,top+i*8,w-1,7.4)}"><b>${it[1]}</b><small>${it[2]}</small></div>`).join('')}
+function app(o){const md=o.mode||[['Manual','on']],mo=o.model||[['Sonnet','on']];
+return `<div class="app${o.pane?' wp':''}">
+<div class="tb"><i></i><i></i><i></i><span class="tt"><b>Chat</b><b class="on">Code</b></span></div>
+<aside class="sd" id="sd"><div class="new" id="new">＋ New session</div><div class="sl">Sessions</div>${(o.sess||'').concat('<div class="se cur">חנות פרחים</div><div class="se">סידור תמונות</div><div class="se">רשימת קניות</div>')}<div class="cz">Customize</div></aside>
+<div class="chat">${o.chat||'<div class="hello">במה נעבוד היום?</div>'}</div>
+<div class="pb" id="pb">${o.prompt||'<span class="ph">דבר או כתוב ל-Claude...</span>'}</div>
+<div class="rw"><span class="pl" id="plus">+</span><span class="mc" id="mic">${MIC}</span></div>
+<div class="ms" id="ms">${md.map(m=>`<span ${m[1]==='on'?'class="on"':`id="${m[1]}"`}>${m[0]}</span>`).join('')} ▾</div>
+<div class="mp" id="mp">${mo.map(m=>`<span ${m[1]==='on'?'class="on"':`id="${m[1]}"`}>${m[0]}</span>`).join('')} ▾</div>
+${o.pane?`<div class="pane">${o.pane}</div>`:''}${o.extra||''}</div>`}
+const tag=(x,y,t,id)=>`<div class="tag h" id="${id}" style="position:absolute;${at(x,y)}">${t}</div>`;
+const BROW='<div class="pt"><b>Browser</b><span>Changes</span><span>Terminal</span></div><div class="url">localhost:3000</div><div class="site"><div class="sh">חנות הפרחים</div><div class="fl"><i></i><i></i><i></i></div><span class="ob" id="ob">להזמנת זר</span></div>';
 const S=[
-{n:'פותחים',d:'מה נלמד בסרטון',dur:8000,cap:'היי שחר! בסרטון הזה נעבור יחד, צעד אחר צעד, איך מתחילים לעבוד עם <b>Claude Code</b>. פשוט תעשה כמוני.',
-html:'<div class="card"><div><h2>Claude Code</h2><p>מדריך בגובה העיניים לשחר</p><p style="font-size:1.8cqw;color:#9fd">10 שלבים · בערך שתי דקות וחצי · עם קול</p></div></div>',st:[['cur',0,70,75]]},
-{n:'פותחים את החלון הכחול',d:'מקש Windows, מקלידים PowerShell, לוחצים',c:'PowerShell',dur:11000,cap:'לוחצים על <b>מקש Windows</b> במקלדת, מקלידים <b>PowerShell</b>, ולוחצים על התוצאה. נפתח חלון כחול. זה החלון שבו עובדים.',
-html:desk(`<div class="search h" id="se"><div class="in" id="sq"></div><div class="res h" id="re"><div class="psi">&gt;_</div><div><b>Windows PowerShell</b><br><small style="color:#aab">App</small></div></div></div><div class="h" id="w">${ps('')}</div>`),
-st:[['key',700,'⊞ Win','מקש Windows'],['show',1500,'#se',7600],['type',2300,'#sq','PowerShell',7],['show',3900,'#re'],['cur',4300,47,43],['click',5600],['show',6400,'#w'],['cur',6400,80,70]]},
-{n:'מתקינים',d:'מדביקים שורה אחת ולוחצים Enter',c:'irm https://claude.ai/install.ps1 | iex',dur:13000,cap:'מעתיקים את שורת ההתקנה (יש כפתור העתקה למטה), מדביקים בחלון עם <b>קליק ימני</b>, ולוחצים <b>Enter</b>. מחכים כדקה, וזהו, מותקן.',
-html:ps(ln('a',P+'<span id="a1"></span>')+ln('b','<span class="d">Downloading Claude Code...</span>')+ln('c','<span class="g" id="c1"></span>')+ln('e','<span class="y">✔ Claude Code installed!</span>')),
-st:[['show',300,'#a'],['cur',300,30,24],['click',1300],['type',1600,'#a1','irm https://claude.ai/install.ps1 | iex',40],['key',3600,'Enter'],['show',4300,'#b'],['show',4900,'#c'],['type',5000,'#c1','████████████████████ 100%',4],['show',10600,'#e']]},
-{n:'מתחברים לחשבון',d:'כותבים claude ולוחצים Authorize בדפדפן',c:'claude',dur:13000,cap:'כותבים <b>claude</b> ולוחצים Enter. בפעם הראשונה נפתח דפדפן. לוחצים על <b>Authorize</b> כדי להתחבר לחשבון שלך, וחוזרים לחלון הכחול.',
-html:ps(ln('a',P+'<span id="a1"></span>')+ln('b','<span class="d">Opening browser to sign in...</span>')+ln('c','<span class="y">✔ Login successful</span>'))+`<div class="br h" id="br"><div class="bar">🔒<span>claude.ai/oauth/authorize</span></div><div class="in"><div class="h" id="bq"><b style="font-size:2.2cqw">Claude Code רוצה להתחבר לחשבון שלך</b><br><span class="abtn">Authorize</span></div><div class="h" id="ok" style="position:absolute;font:700 2.6cqw Rubik;color:#0f6b5c">✔ התחברת בהצלחה</div></div></div>`,
-st:[['show',300,'#a'],['type',700,'#a1','claude',6],['key',2100,'Enter'],['show',2600,'#b'],['show',3300,'#br',9400],['cur',3300,50,48],['cur',4800,50,56],['click',6300],['show',3300,'#bq',6700],['show',6700,'#ok'],['show',9900,'#c']]},
-{n:'מכינים תיקייה לפרויקט',d:'cd נכנס לתיקייה, mkdir יוצר חדשה',c:'cd Desktop; mkdir my-project; cd my-project; claude',dur:15000,cap:'מכינים תיקייה לפרויקט. <b>cd</b> זה "תיכנס לתיקייה", <b>mkdir</b> זה "תיצור תיקייה חדשה". בסוף כותבים <b>claude</b> והוא נפתח בתוך התיקייה.',
-html:ps(ln('a',P+'<span id="a1"></span>')+ln('b',P.replace('Shahar','Shahar\\Desktop')+'<span id="b1"></span>')+ln('c',P.replace('Shahar','Shahar\\Desktop')+'<span id="c1"></span>')+ln('e',P.replace('Shahar','Shahar\\Desktop\\my-project')+'<span id="e1"></span>')+ln('f',CW)),
-st:[['show',300,'#a'],['type',600,'#a1','cd Desktop',8],['key',2300,'Enter'],['show',2800,'#b'],['type',3100,'#b1','mkdir my-project',9],['key',5200,'Enter'],['show',5700,'#c'],['type',6000,'#c1','cd my-project',9],['key',7800,'Enter'],['show',8300,'#e'],['type',8600,'#e1','claude',6],['key',9900,'Enter'],['show',10600,'#f']]},
-{n:'מבקשים בעברית',d:'כותבים מה רוצים, כמו לחבר',dur:12000,cap:'עכשיו פשוט כותבים לו <b>בעברית רגילה</b> מה רוצים. בלי מילים מסובכות. לוחצים Enter, והוא מתחיל לעבוד.',
-html:ps(CW+ln('a','<span class="o">&gt;</span> <span class="he" id="a1"></span>')+ln('b','<span class="o">●</span> <span class="d">חושב...</span>')+ln('c','<span class="o">●</span> <span class="he">אני אבנה קובץ clock.html עם שעון גדול באמצע המסך.</span>'),'Claude Code'),
-st:[['show',0,'#a'],['type',800,'#a1','תבנה לי דף אינטרנט עם שעון גדול',9],['key',5000,'Enter'],['show',5600,'#b',7600],['show',7600,'#c']]},
-{n:'מאשרים',d:'קוראים מה הוא רוצה לעשות ובוחרים Yes',dur:12000,cap:'לפני שהוא משנה משהו במחשב, <b>הוא שואל אותך</b>. קוראים מה הוא רוצה לעשות. אם זה בסדר, בוחרים <b>Yes</b> ולוחצים Enter.',
-html:ps(CW+'<div class="box"><b>Create file</b> <span class="y">clock.html</span><br>Do you want to create clock.html?<br><div class="opt" id="o1">❯ 1. Yes</div><div class="opt" id="o2">  2. Yes, and don\'t ask again</div><div class="opt" id="o3">  3. No, and tell Claude what to do differently</div></div>'+ln('a','<span class="y">✔ Created clock.html</span>'),'Claude Code'),
-st:[['show',1500,'#o1',5000,'hi'],['show',5000,'#o2',6000,'hi'],['show',6000,'#o1',99999,'hi'],['key',7200,'Enter'],['show',7900,'#a']]},
-{n:'רואים את התוצאה',d:'פותחים את הקובץ ונהנים',dur:9000,cap:'פותחים את הקובץ בתיקייה, והנה דף עם שעון. <b>בלי לכתוב שורת קוד אחת!</b>',
-html:desk(`<div class="br" style="top:7%;height:76%"><div class="bar">📄<span>C:/Users/Shahar/Desktop/my-project/clock.html</span></div><div class="in"><div><div class="clk" data-clk></div><div style="font-size:2cqw;color:#555;margin-top:1cqw">השעון של שחר</div></div></div></div>`),st:[['cur',0,75,65]]},
-{n:'עוצרים עם Esc',d:'כשהוא עושה משהו שלא רצית',dur:10000,cap:'טעית, או שהוא עושה משהו שלא רצית? לוחצים <b>Esc</b> והוא עוצר מיד. אחר כך פשוט מסבירים לו מה כן.',
-html:ps(CW+'<div><span class="o">●</span> <span class="he">מוחק את כל התמונות הישנות...</span></div>'+ln('a','<span class="y">⏹ Interrupted · What should Claude do instead?</span>')+ln('b','<span class="o">&gt;</span> <span class="he" id="b1"></span>'),'Claude Code'),
-st:[['key',2200,'Esc','עצור!'],['show',2800,'#a'],['show',4200,'#b'],['type',4400,'#b1','לא למחוק! רק להעביר לתיקייה חדשה',9]]},
-{n:'פקודות עם לוכסן',d:'/help, /clear, /exit',c:'/help',dur:13000,cap:'מה שמתחיל ב<b>לוכסן /</b> הוא פקודה מיוחדת. <b>/help</b> כשאבודים, <b>/clear</b> כדי להתחיל נושא חדש, <b>/exit</b> כדי לצאת.',
-html:ps(CW+'<div><span class="o">&gt;</span> <span id="a1"></span></div>'+ln('m','<div class="box"><div class="opt" id="h1">/help    <span class="d he">עזרה ורשימת פקודות</span></div><div class="opt" id="h2">/clear   <span class="d he">שיחה חדשה ונקייה</span></div><div class="opt" id="h3">/exit    <span class="d he">יציאה</span></div></div>'),'Claude Code'),
-st:[['type',800,'#a1','/',2],['show',1500,'#m'],['show',3200,'#h1',6000,'hi'],['show',6000,'#h2',8800,'hi'],['show',8800,'#h3',99999,'hi']]},
-{n:'סיכום',d:'חמשת הכללים',dur:12000,cap:'זהו שחר, זה כל מה שצריך! נסה בעצמך, ואם נתקעת, פשוט תכתוב לו: <b>תסביר לי כמו למתחיל</b>.',
-html:'<div class="card" style="padding-bottom:12cqw"><div><h2 style="font-size:4.4cqw">חמשת הכללים של שחר</h2><ol class="rules"><li><b>פותחים</b> את PowerShell</li><li><b>cd</b> לתיקייה, ואז <b>claude</b></li><li><b>כותבים בעברית</b> מה רוצים</li><li><b>קוראים</b> לפני שמאשרים Yes</li><li><b>Esc</b> כדי לעצור</li></ol></div></div>',st:[]}
+{n:'פתיחה',d:'מה נלמד',dur:8000,cap:'היי שחר! אתה כבר יודע לדבר עם Claude במיקרופון. עכשיו נכיר כמה <b>כפתורים ופקודות</b> שיהפכו אותך למקצוען.',
+html:'<div class="card"><div><h2>Claude Code</h2><p>כפתורים ופקודות שכדאי להכיר</p><p style="font-size:1.7cqw;color:#9fd">11 שלבים · בערך שלוש דקות · עם קול</p></div></div>',st:[['cur',0,130,60]]},
+{n:'סיור במסך',d:'איפה כל דבר נמצא',dur:13000,cap:'ככה נראה המסך. משמאל <b>השיחות שלך</b>. למטה <b>התיבה</b> שבה מדברים או כותבים. ומתחת לה שני כפתורים חשובים: <b>מצב העבודה</b> ו<b>בחירת המודל</b>.',
+html:app({extra:tag(10,40,'השיחות שלך','t1')+tag(60,72,'כאן מדברים או כותבים','t2')+tag(78.5,89.5,'מצב עבודה','t3')+tag(92,89.5,'מודל','t4')}),
+st:[['cur',0,50,50],['show',1200,'#sd',4000,'hl'],['show',1200,'#t1',4000],['show',4000,'#pb',7000,'hl'],['show',4000,'#t2',7000],['show',7000,'#ms',13000,'hl'],['show',7000,'#t3',13000],['show',9500,'#mp',13000,'hl'],['show',9500,'#t4',13000]]},
+{n:'החלפת מודל',d:'Opus, Sonnet או Haiku',k:'Ctrl+Shift+I',dur:16000,cap:'להחלפת מודל לוחצים על הכפתור בפינה הימנית למטה. <b>Opus</b> הכי חכם, למשימות גדולות. <b>Sonnet</b> מהיר ומאוזן, לרוב העבודה. <b>Haiku</b> הכי מהיר וחסכוני, לדברים קטנים.',
+html:app({model:[['Sonnet','m1'],['Opus','m2']],extra:'<div class="h wr" id="mm">'+menu(68,64,30,[['o1','Opus','הכי חכם, למשימות גדולות'],['o2','Sonnet','מהיר ומאוזן, לרוב העבודה'],['o3','Haiku','הכי מהיר וחסכוני']])+'</div>'}),
+st:[['cur',0,50,50],['cur',600,92,94],['click',1700],['show',2000,'#mm',11800],['show',3500,'#o1',5800,'hl'],['show',5800,'#o2',8000,'hl'],['show',8000,'#o3',10200,'hl'],['cur',10200,83,68],['click',11200],['show',0,'#m1',11800,'on'],['show',11800,'#m2',99999,'on'],['key',13000,'Ctrl+Shift+I','קיצור לבחירת מודל']]},
+{n:'מצבי עבודה',d:'Manual, Accept edits, Plan, Auto',k:'Ctrl+Shift+M',dur:17000,cap:'ליד המודל יש את <b>מצב העבודה</b>. Manual שואל לפני כל שינוי. Accept edits משנה קבצים לבד. <b>Plan</b> רק מתכנן ולא נוגע בכלום. <b>Auto</b> עובד לבד ובודק בעצמו שכל פעולה בטוחה.',
+html:app({extra:'<div class="h wr" id="mm">'+menu(51,56,34,[['o1','Manual','שואל אותך לפני כל שינוי'],['o2','Accept edits','משנה קבצים לבד, שואל על השאר'],['o3','Plan','רק מתכנן, לא נוגע בקבצים'],['o4','Auto','עובד לבד ובודק שהכול בטוח']])+'</div>'}),
+st:[['cur',0,50,50],['cur',600,78.5,94],['click',1700],['show',2000,'#mm',99999],['show',3200,'#o1',5600,'hl'],['show',5600,'#o2',8200,'hl'],['show',8200,'#o3',11000,'hl'],['show',11000,'#o4',99999,'hl'],['cur',11000,68,84],['key',14000,'Ctrl+Shift+M','קיצור למצב עבודה']]},
+{n:'Plan mode',d:'קודם תוכנית, אחר כך עבודה',dur:17000,cap:'<b>Plan</b> הוא החבר הכי טוב של מתחילים. מבקשים משהו גדול, ו-Claude קודם כותב <b>תוכנית</b> בלי לגעת בשום קובץ. קוראים אותה, ואם היא טובה, לוחצים <b>Yes</b>.',
+html:app({mode:[['Plan','on']],prompt:'<span class="h" id="pt"><span id="pt1"></span></span>',chat:'<div class="u h" id="u1">תבנה לי אתר לחנות פרחים עם גלריה וטופס הזמנה</div><div class="c h" id="c1"><span class="k">●</span> קורא את הקבצים בתיקייה...</div>',
+extra:'<div class="pc h" id="pc"><b style="font-size:1.5cqw">התוכנית שלי:</b><ol><li>דף בית עם כותרת ותמונה</li><li>גלריית פרחים</li><li>טופס הזמנה</li><li>בדיקה בחלון Browser</li></ol></div><div class="h wr" id="bt"><div class="pbn pri" style="'+at(23,51)+'">Yes, and use auto mode</div><div class="pbn" style="'+at(23,58.5)+'">Yes, manually approve edits</div><div class="pbn" style="'+at(23,66)+'">No, keep planning</div></div>'}),
+st:[['cur',0,40,50],['cur',300,25.5,94],['click',1200],['show',1200,'#mic',5000,'live'],['show',1300,'#pt',5600],['type',1600,'#pt1','תבנה לי אתר לחנות פרחים עם גלריה וטופס הזמנה',13],['key',5000,'Enter','שליחה'],['show',5600,'#u1'],['show',6200,'#c1',8000],['show',8000,'#pc'],['show',9000,'#bt'],['cur',11500,40,54],['click',13000]]},
+{n:'Auto mode',d:'עובד לבד, בבטחה',dur:13000,cap:'במצב <b>Auto</b> הוא עובד לבד, בלי לשאול על כל דבר קטן. ברקע יש <b>בודק</b> שמוודא שכל פעולה בטוחה. אם משהו נראה מסוכן, הוא עוצר ושואל אותך.',
+html:app({mode:[['Auto','on']],chat:'<div class="u">תבנה לי אתר לחנות פרחים עם גלריה וטופס הזמנה</div>'+['✓ יצר את index.html','✓ יצר את gallery.css','✓ הוסיף טופס הזמנה','✓ הפעיל את האתר לבדיקה'].map((t,i)=>`<div class="c h" id="a${i}"><span class="k">●</span> ${t}</div>`).join('')+'<div class="c h" id="a4" style="color:#1d7a3a;font-weight:700">🛡 כל הפעולות נבדקו ואושרו</div><div class="h" id="a5"><span class="chg"><span class="p">+124</span> <span class="m">−3</span></span></div>'}),
+st:[['show',0,'#ms',3000,'hl'],['show',1200,'#a0'],['show',2600,'#a1'],['show',4000,'#a2'],['show',5400,'#a3'],['show',7000,'#a4'],['show',8200,'#a5']]},
+{n:'לראות את האפליקציה',d:'חלון Browser בצד',k:'Ctrl+Shift+B',dur:14000,cap:'רוצה לראות את האפליקציה שלך? Claude פותח אותה בחלון <b>Browser</b> בצד ימין, בתוך האפליקציה. אפשר ללחוץ בה ולבדוק שהכול עובד.',
+html:app({mode:[['Auto','on']],pane:BROW,chat:'<div class="u">תבנה לי אתר לחנות פרחים</div><div class="c"><span class="k">●</span> האתר מוכן, פתחתי אותו בחלון Browser.</div>',extra:tag(79,13,'כאן רואים את האפליקציה שלך','t1')}),
+st:[['cur',0,40,50],['key',800,'Ctrl+Shift+B','פתיחת חלון Browser'],['show',1500,'.pane',5500,'hl'],['show',1500,'#t1',6000],['cur',6000,79,62],['click',7500],['show',7600,'#ob',9000,'hl']]},
+{n:'מה השתנה',d:'חלון Changes',k:'Ctrl+Shift+D',dur:15000,cap:'בחלון <b>Changes</b> רואים בדיוק מה הוא שינה. <b>ירוק</b> זה מה שנוסף, <b>אדום</b> זה מה שנמחק. אפשר לכתוב הערה על שורה, והוא יתקן.',
+html:app({mode:[['Auto','on']],chat:'<div class="u">תבנה לי אתר לחנות פרחים</div><div class="c"><span class="k">●</span> סיימתי.</div><div id="cg" style="margin-top:.6cqw"><span class="chg"><span class="p">+124</span> <span class="m">−3</span></span></div>',
+pane:'<div class="pt"><span>Browser</span><b>Changes</b><span>Terminal</span></div><div class="url">index.html</div><div class="df"><div class="r">- &lt;h1&gt;Hello&lt;/h1&gt;</div><div class="a">+ &lt;h1&gt;חנות הפרחים&lt;/h1&gt;</div><div class="a">+ &lt;div class="gallery"&gt;</div><div class="a" id="dl">+   &lt;img src="rose.jpg"&gt;</div><div class="a">+ &lt;/div&gt;</div><div class="a">+ &lt;button&gt;להזמנת זר&lt;/button&gt;</div></div><div class="cmt h" id="cm"><span id="cm1"></span></div>'}),
+st:[['cur',0,40,50],['cur',500,28,25],['click',1600],['show',1300,'#cg',2600,'hl'],['key',2200,'Ctrl+Shift+D','חלון השינויים'],['show',4000,'.pane .df',7000,'hl'],['cur',7500,72,40],['show',8000,'#dl',99999,'hl'],['show',8800,'#cm'],['type',9000,'#cm1','תשנה את הכפתור לצבע ורוד',11]]},
+{n:'כפתור הפלוס, @ ו-/',d:'קבצים, תמונות, פקודות',dur:16000,cap:'בכפתור <b>הפלוס</b> מצרפים תמונות וקבצים, ומגיעים לפקודות ולחיבורים. <b>@</b> מצביע על קובץ מסוים. <b>לוכסן</b> פותח את רשימת הפקודות והסקילס.',
+html:app({prompt:'<span id="p1"></span>',extra:'<div class="h wr" id="mm">'+menu(21,56,30,[['o1','Add files or photos','לצרף תמונה או קובץ'],['o2','Slash commands','רשימת הפקודות'],['o3','Connectors','חיבור ל-Gmail, Drive ועוד'],['o4','Plugins','תוספים מוכנים']])+'</div><div class="h wr" id="at">'+menu(21,49,30,[['f1','index.html','דף הבית'],['f2','gallery.css','עיצוב הגלריה'],['f3','order-form.js','טופס ההזמנה']])+'</div>'}),
+st:[['cur',0,50,50],['cur',500,22.2,94],['click',1600],['show',1900,'#mm',6800],['show',2900,'#o1',4000,'hl'],['show',4000,'#o2',5000,'hl'],['show',5000,'#o3',6000,'hl'],['show',6000,'#o4',6800,'hl'],['cur',7000,50,50],['type',7600,'#p1','@',1],['show',8200,'#at',12500],['show',9400,'#f1',12500,'hl'],['type',12800,'#p1','@index.html תוסיף כפתור וואטסאפ',14]]},
+{n:'פקודות שימושיות',d:'/compact, /context, /code-review, /btw',dur:16000,cap:'ארבע פקודות לזכור: <b>/compact</b> כשהשיחה ארוכה מדי. <b>/context</b> לראות כמה זיכרון נשאר. <b>/code-review</b> לבדיקת העבודה. <b>/btw</b> לשאלה צדדית.',
+html:app({prompt:'<span id="p1"></span>',chat:'<div class="cl h" id="cl">'+[['/compact','מקצר שיחה ארוכה כדי לפנות מקום'],['/context','מראה כמה זיכרון נשאר'],['/code-review','בודק את הקוד ומחפש טעויות'],['/btw','שאלה צדדית שלא מבלבלת את השיחה']].map((c,i)=>`<div id="l${i}"><code>${c[0]}</code><span>${c[1]}</span></div>`).join('')+'</div>'}),
+st:[['cur',0,130,50],['type',600,'#p1','/',1],['show',1200,'#cl'],['show',2400,'#l0',5200,'hl'],['show',5200,'#l1',8000,'hl'],['show',8000,'#l2',11000,'hl'],['show',11000,'#l3',14000,'hl']]},
+{n:'שיחות ועצירה',d:'שיחה חדשה, מעבר, Esc',k:'Esc',dur:15000,cap:'לכל משימה חדשה פותחים <b>New session</b>. עוברים בין שיחות עם <b>Ctrl+Tab</b>. ואם הוא עושה משהו לא נכון, <b>Esc</b> עוצר אותו מיד.',
+html:app({sess:'<div class="se h" id="ns" style="background:#fff6d8">משימה חדשה</div>',chat:'<div class="c h" id="w1"><span class="k">●</span> מוחק את כל התמונות הישנות...</div><div class="c h" id="w2" style="color:#b3392a;font-weight:700">⏹ נעצר. מה לעשות במקום?</div>'}),
+st:[['cur',0,50,50],['cur',400,9,10.5],['click',1500],['show',1700,'#new',3500,'hl'],['show',1900,'#ns'],['key',3800,'Ctrl+N','שיחה חדשה'],['key',5800,'Ctrl+Tab','מעבר בין שיחות'],['show',8000,'#w1'],['key',10000,'Esc','עצור!'],['show',10600,'#w2']]},
+{n:'סיכום',d:'חמשת הכללים',k:'Ctrl+/',dur:12000,cap:'זהו! וטיפ אחרון: <b>Ctrl ולוכסן</b> מראה את כל קיצורי המקלדת. במק משתמשים ב-Cmd במקום Ctrl. בהצלחה!',
+html:'<div class="card"><div><h2 style="font-size:4cqw">חמשת הכללים של שחר</h2><ol class="rules"><li>משימה גדולה? מתחילים ב-<b>Plan</b></li><li><b>Sonnet</b> לרוב העבודה, <b>Opus</b> לדברים גדולים</li><li>רואים את האפליקציה בחלון <b>Browser</b></li><li>בודקים מה השתנה בחלון <b>Changes</b></li><li><b>Esc</b> עוצר, <b>Ctrl+/</b> מראה את כל הקיצורים</li></ol></div></div>',st:[['cur',0,130,60]]}
 ];
-const AD=[9012,10057,14002,13401,12069,8281,10710,6374,10318,12095,9273];S.forEach((s,i)=>s.dur=Math.max(s.dur,AD[i]+1200));
+const AD=[8359,13610,16536,17816,13636,12487,11285,11807,13087,15673,10553,10397];S.forEach((s,i)=>s.dur=Math.max(s.dur,(AD[i]||0)+1200));
 const au=new Audio();au.preload='auto';
 const $=s=>document.querySelector(s),scr=$('#scr'),key=$('#key'),cur=$('#cur'),rip=$('#rip'),cap=$('#cap span'),tl=$('#tl'),pp=$('#pp'),big=$('#big');
 let si=0,el=0,playing=false,last=performance.now(),rate=1,voice=true,ripT=-1,keyL='';
 const total=S.reduce((a,s)=>a+s.dur,0);
 tl.innerHTML=S.map((s,i)=>`<button data-i="${i}" style="--w:${s.dur}" aria-label="${s.n}"><i><b></b></i></button>`).join('');
-$('#ch').innerHTML=S.map((s,i)=>`<div class="cc" data-i="${i}"><button class="go" data-i="${i}">${s.n}</button><small>${s.d}</small>${s.c?`<div class="cmd"><code>${s.c}</code><button class="cp" data-c="${s.c.replace(/"/g,'&quot;')}">העתק</button></div>`:''}</div>`).join('');
+$('#ch').innerHTML=S.map((s,i)=>`<div class="cc" data-i="${i}"><button class="go" data-i="${i}">${s.n}</button><small>${s.d}</small>${s.k?`<kbd>${s.k}</kbd>`:''}</div>`).join('');
 function speak(){try{au.pause();au.src='a'+si+'.mp3';au.playbackRate=rate;au.muted=!voice;if(playing)au.play().catch(()=>{})}catch(e){}}
 function load(i){si=i;el=0;scr.innerHTML=S[i].html;cap.innerHTML=S[i].cap;for(const b of cap.querySelectorAll('b'))b.dir='auto';ripT=-1;
  for(const c of document.querySelectorAll('.cc'))c.classList.toggle('cur',+c.dataset.i===i);speak();frame()}
 function frame(){const s=S[si];let cx=null,cy=null,k=null;
- for(const t of s.st){const [ty,at]=t;
-  if(ty==='show'){for(const e of scr.querySelectorAll(t[2]))e.classList.toggle(t[4]||'on',el>=at&&el<(t[3]||1e9))}
-  else if(ty==='type'){const e=scr.querySelector(t[2]);if(e)e.textContent=t[3].slice(0,Math.max(0,Math.floor((el-at)/1000*t[4])))}
-  else if(ty==='cur'&&el>=at){cx=t[2];cy=t[3]}
-  else if(ty==='key'&&el>=at&&el<at+1400)k=t;
-  else if(ty==='click'&&el>=at&&ripT!==at&&el<at+300){ripT=at;rip.style.left=cur.style.left;rip.style.top=cur.style.top;rip.classList.remove('on');void rip.offsetWidth;rip.classList.add('on')}}
+ for(const t of s.st){const [ty,a]=t;
+  if(ty==='show'){for(const e of scr.querySelectorAll(t[2]))e.classList.toggle(t[4]||'on',el>=a&&el<(t[3]||1e9))}
+  else if(ty==='type'){const e=scr.querySelector(t[2]);if(e&&el>=a)e.textContent=t[3].slice(0,Math.max(0,Math.floor((el-a)/1000*t[4])+(t[4]<2?1:0)))}
+  else if(ty==='cur'&&el>=a){cx=3+.94*t[2];cy=3+.77*t[3]}
+  else if(ty==='key'&&el>=a&&el<a+1800)k=t;
+  else if(ty==='click'&&el>=a&&ripT!==a&&el<a+300){ripT=a;rip.style.left=cur.style.left;rip.style.top=cur.style.top;rip.classList.remove('on');void rip.offsetWidth;rip.classList.add('on')}}
  if(cx!==null){cur.style.left=cx+'%';cur.style.top=cy+'%'}
  const kl=k?k[2]+(k[3]||''):'';if(kl!==keyL){keyL=kl;if(k)key.innerHTML=k[2]+(k[3]?`<small>${k[3]}</small>`:'');key.classList.toggle('on',!!k)}
- for(const c of scr.querySelectorAll('[data-clk]'))c.textContent=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const bs=tl.querySelectorAll('b');bs.forEach((b,i)=>b.style.width=(i<si?100:i>si?0:Math.min(100,el/s.dur*100))+'%');
  const done=S.slice(0,si).reduce((a,x)=>a+x.dur,0)+el,f=ms=>{const x=Math.round(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
  $('#tm').textContent=f(done)+' / '+f(total)}
@@ -187,9 +234,7 @@ $('#sp').onchange=e=>{rate=+e.target.value;au.playbackRate=rate};
 $('#vo').onclick=e=>{voice=!voice;e.currentTarget.setAttribute('aria-pressed',voice);e.currentTarget.textContent=voice?'🔊 קריינות':'🔇 בלי קול';au.muted=!voice};
 $('#fs').onclick=()=>{const p=document.querySelector('.player');try{document.fullscreenElement?document.exitFullscreen():p.requestFullscreen().catch(()=>{})}catch(e){}};
 tl.onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i)};
-$('#ch').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.c){try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='הועתק ✓'}catch(x){b.textContent='לא ניתן'}setTimeout(()=>b.textContent='העתק',1400)}
- else{load(+b.dataset.i);setPlay(true);document.querySelector('.player').scrollIntoView({behavior:'smooth'})}};
+$('#ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;load(+b.dataset.i);setPlay(true);document.querySelector('.player').scrollIntoView({behavior:'smooth'})};
 addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){e.preventDefault();setPlay(!playing)}if(e.key==='ArrowLeft'&&si<S.length-1)load(si+1);if(e.key==='ArrowRight'&&si>0)load(si-1)});
 window.__tut={S,load,setPlay,total};
 load(0);requestAnimationFrame(loop);
